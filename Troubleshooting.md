@@ -111,10 +111,9 @@ sudo testparm /etc/samba/smb.conf
 
 ### Permission denied when accessing files
 
-The portal sets share paths to `chmod 777`. If files inside are restricted:
+If files inside are restricted, check effective permissions:
 
 ```bash
-# Check effective permissions
 namei -l /data/myshare
 ```
 
@@ -249,4 +248,4 @@ dmesg | grep -i hid
 ## Getting help
 
 - **GitHub issues:** https://github.com/macgaver/zfsnas-chezmoi/issues
-- Include the portal version (`GET /api/version`), relevant log lines, and the steps to reproduce
+- Include the portal version (visible in the sidebar or About modal), relevant log lines, and the steps to reproduce

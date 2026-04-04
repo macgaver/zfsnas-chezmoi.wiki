@@ -2,16 +2,16 @@
 
 ## System Dashboard
 
-The Dashboard shows 24-hour time-series charts for all key system metrics. Data is sampled every 5 minutes and stored in a 288-slot ring buffer (`config/metrics.rrd.json`).
+The Dashboard shows 24-hour time-series charts for all key system metrics, sampled every 5 minutes.
 
 ### Charts
 
-| Chart | Series | Source |
-|---|---|---|
-| CPU | Usage % | `/proc/stat` |
-| Memory | App % (used - cached) + Cache % (page cache) — stacked | `/proc/meminfo` |
-| Network | RX bytes/s and TX bytes/s per interface | `/proc/net/dev` |
-| Disk I/O | Read bytes/s, Write bytes/s, Busy % | `/proc/diskstats` |
+| Chart | What it shows |
+|---|---|
+| CPU | Usage percentage over time |
+| Memory | App memory and page cache — stacked |
+| Network | Receive and transmit bytes/s per interface |
+| Disk I/O | Read bytes/s, Write bytes/s, and Busy percentage |
 
 ### Stat cards
 
@@ -23,15 +23,7 @@ The top of the Dashboard shows four quick-glance cards:
 
 ### Live sparklines (top bar)
 
-The top bar shows live Read/Write/Busy sparklines updated every 3 seconds from `GET /api/sysinfo/diskio`. These reflect the aggregate I/O across all pool member disks.
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/dashboard/metrics` | 24 h RRD time-series (CPU, RAM, net, disk I/O) |
-| `GET` | `/api/sysinfo/diskio` | Live disk I/O snapshot |
-| `GET` | `/api/sysinfo/hardware` | CPU core count and total RAM |
+The top bar shows live Read/Write/Busy sparklines updated every 3 seconds. These reflect the aggregate I/O across all pool member disks.
 
 ---
 
@@ -39,16 +31,16 @@ The top bar shows live Read/Write/Busy sparklines updated every 3 seconds from `
 
 The **Disks** tab lists all non-system disks with health data:
 
-| Column | Source |
+| Column | Description |
 |---|---|
-| Vendor / Model / Serial | `lsblk` + `smartctl -j -i` |
-| Type | SSD / HDD / NVMe (from `lsblk` rotational flag) |
-| Temperature | `smartctl` attribute 190/194 (SATA) or `nvme smart-log` (NVMe) |
+| Vendor / Model / Serial | Drive identification |
+| Type | SSD / HDD / NVMe |
+| Temperature | Current drive temperature |
 | SMART wearout % | Remaining life percentage |
 | In pool | Which pool(s) the disk belongs to |
 | Health color | Green (healthy) / Yellow (warning) / Red (failing) |
 
-A background goroutine refreshes all disk SMART data every 5 minutes. Click **Refresh** for an immediate re-read.
+Disk data refreshes automatically every 5 minutes. Click **Refresh** for an immediate re-read.
 
 ### Health color thresholds
 
@@ -62,12 +54,12 @@ A background goroutine refreshes all disk SMART data every 5 minutes. Click **Re
 
 ## Pool Health Monitoring
 
-A background health poller (`LogPoolHealthEvents`) runs every 30 seconds and monitors all pools:
+The portal continuously monitors all pools and:
 
-- Detects transitions: `ONLINE → DEGRADED`, `DEGRADED → ONLINE`, disk `ONLINE → FAULTED`, etc.
-- Writes audit log entries for each transition (`ActionPoolProblem`, `ActionPoolRecovered`, `ActionDiskProblem`, `ActionDiskRecovered`)
-- Fires alerts to all configured targets when thresholds are breached
-- SMTP deduplication is per-pool: only one alert is sent per pool per degradation event (not one per check interval)
+- Detects health transitions: ONLINE → DEGRADED, DEGRADED → ONLINE, disk faults, etc.
+- Writes an audit log entry for each transition
+- Fires alerts to all configured targets when a problem is detected
+- Deduplicates alerts: only one alert is sent per pool per degradation event
 
 ---
 
@@ -90,7 +82,7 @@ All targets can be enabled simultaneously. Each has its own event subscription l
 
 ### Event types
 
-| Event key | Description |
+| Event | Description |
 |---|---|
 | `pool_problem` | Pool health degraded (DEGRADED, FAULTED, SUSPENDED) |
 | `pool_recovered` | Pool returned to ONLINE |
@@ -122,49 +114,15 @@ All targets can be enabled simultaneously. Each has its own event subscription l
 | To address | Recipient email address |
 | TLS mode | `none`, `starttls`, `tls` |
 
-### In-portal WebSocket alerts
+### In-portal toast alerts
 
-When the WebSocket target is enabled, alert events appear as toast notifications in the browser without requiring any external service. The portal maintains a WebSocket hub (`internal/alerts/ws_hub.go`); connected browsers receive events in real time.
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/alerts` | Get alert configuration |
-| `PUT` | `/api/alerts` | Update alert configuration |
-| `POST` | `/api/alerts/test/email` | Send test email |
-| `POST` | `/api/alerts/test/ntfy` | Send test ntfy notification |
-| `POST` | `/api/alerts/test/gotify` | Send test Gotify notification |
-| `POST` | `/api/alerts/test/pushover` | Send test Pushover notification |
-| `POST` | `/api/alerts/test/syslog` | Send test syslog message |
-| `POST` | `/api/alerts/test/websocket` | Send test in-portal toast |
-| `GET` | `/ws/alerts` | WebSocket for real-time in-portal alert toasts |
+When the WebSocket target is enabled, alert events appear as toast notifications directly in the browser without requiring any external service.
 
 ---
 
 ## Audit Log
 
-The audit log records every significant action in the portal:
-
-- Storage operations (pool create/destroy, dataset create/delete, snapshot, restore)
-- Share operations (SMB/NFS create/update/delete)
-- Authentication (login, logout, failed attempts — with client IP)
-- OS operations (OS updates, binary update, timezone change, reboot)
-- Health events (pool degraded/recovered, disk problem/recovered)
-- User management (user create/update/delete, password change)
-
-The log is append-only and stored in `config/audit.log` as JSON Lines (one JSON object per line). It is never truncated by the portal.
-
-The **Audit** page in the portal provides:
-- Full log view, newest first
-- Filter by user, action type, or date range
-- Live sidebar widget showing the last few entries
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/audit` | Return the full audit log (JSON array) |
+The audit log records every significant action in the portal. See [Administration → Audit Log](Administration#audit-log) for details.
 
 ---
 

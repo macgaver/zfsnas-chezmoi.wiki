@@ -20,7 +20,7 @@
    - **Ashift** — sector size hint (12 = 4 K, 13 = 8 K; leave at auto for most drives)
    - **Compression** — `lz4` (recommended), `zstd`, `gzip`, or `off`
    - **Dedup** — `on` | `off` (high RAM cost; benchmark before enabling)
-5. Click **Create** — pool creation is asynchronous; progress is polled via `GET /api/pool/create-status`
+5. Click **Create** — pool creation runs in the background with live progress
 
 ### Pool operations
 
@@ -34,7 +34,7 @@
 
 ### Cache devices (L2ARC / ZIL)
 
-Click the **⚡ Cache Config** button on the Pool tab:
+Click the **⚡ Cache Config → Disk Cache** button on the Pool tab:
 
 - **L2ARC** — level 2 read cache on a fast SSD; improves read performance for datasets that don't fit in RAM
 - **ZIL (SLOG)** — separate write intent log device; reduces write latency for synchronous workloads (databases, VMs)
@@ -43,12 +43,12 @@ Add or remove cache/log devices without taking the pool offline.
 
 ### ARC Level 1 (memory cache)
 
-Click **Cache Config → ARC Level 1 (Memory)** to view and tune the in-memory ARC:
+Click **Cache Config → ARC Level 1 (Memory)** to view and tune the in-memory ZFS cache:
 
-- Reads `/proc/spl/kstat/zfs/arcstats` for live metrics (size, hit rate, miss rate)
-- Reads `/sys/module/zfs/parameters/` for current limits
-- Writing new limits: `PUT /api/pool/arc` — persists via `/etc/modprobe.d/zfs.conf` and applies immediately via sysfs
-- Shown with an **advanced-user warning** in the UI
+- Shows current ARC size, hit rate, and miss rate
+- Lets you set minimum and maximum ARC size limits
+- Changes apply immediately and persist across reboots
+- Shown with an **advanced-user warning** — incorrect values can impact performance
 
 ---
 
@@ -57,10 +57,8 @@ Click **Cache Config → ARC Level 1 (Memory)** to view and tune the in-memory A
 The portal manages any number of ZFS pools simultaneously:
 
 - A **green pool selector dropdown** appears in the top bar and Pool tab when more than one pool is present
-- The pool selector remembers your last choice per user (stored in `UserPreferences.SelectedPool` and `SelectedTopBarPool`)
-- All mutation handlers accept a `"pool"` field in the request body to target a specific pool
-- The health poller monitors all pools; SMTP dedup is tracked per-pool
-- `GET /api/pools` returns data for all pools; `GET /api/pool` returns the currently selected pool
+- The pool selector remembers your last choice per user
+- The health poller monitors all pools independently
 
 ---
 
@@ -72,21 +70,11 @@ The Pool Fixer Wizard guides you through recovering degraded, faulted, or suspen
 
 | Pool state | What the wizard does |
 |---|---|
-| **SUSPENDED** | Clears the error state (`zpool clear`) and brings all offline disks online |
+| **SUSPENDED** | Clears the error state and brings all offline disks back online |
 | **FAULTED** | Clears faults and attempts to bring disks back online |
-| **DEGRADED — disk offline** | Offers to bring the offline disk back online (`zpool online`) |
-| **DEGRADED — disk replacement** | Guides through replacing a failed disk with a new one (`zpool replace -f`) |
+| **DEGRADED — disk offline** | Offers to bring the offline disk back online |
+| **DEGRADED — disk replacement** | Guides through replacing a failed disk with a new one |
 | **DEGRADED — unknown** | Shows raw `zpool status` output for manual diagnosis |
-
-### Related API endpoints
-
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/pool/clear` | Clear pool error state |
-| `POST` | `/api/pool/fixer/online` | Bring offline disks back online |
-| `POST` | `/api/pool/fixer/replace` | Replace a failed disk |
-| `POST` | `/api/pool/disk/offline` | Take a disk offline |
-| `POST` | `/api/pool/disk/online` | Bring a disk online |
 
 ---
 
@@ -106,7 +94,7 @@ Datasets are the primary unit of storage in ZFS. They appear as directories in t
 | **Sync** | `standard`, `always`, `disabled` |
 | **Dedup** | `on` | `off` |
 | **Case sensitivity** | `sensitive`, `insensitive`, `mixed` |
-| **Comment** | Free-text, stored as ZFS user property `zfsnas:comment` |
+| **Comment** | Free-text description |
 
 ### Operations
 
@@ -114,15 +102,6 @@ Datasets are the primary unit of storage in ZFS. They appear as directories in t
 - Edit properties — the modal closes immediately and progress is shown in the activity bar
 - Delete — requires the dataset to be empty (or recursive delete)
 - Snapshots — listed in a collapsible tree under each dataset
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/datasets` | List all datasets across all pools |
-| `POST` | `/api/datasets` | Create a dataset |
-| `PUT` | `/api/datasets/{path}` | Update dataset properties |
-| `DELETE` | `/api/datasets/{path}` | Destroy a dataset |
 
 ---
 
@@ -138,15 +117,6 @@ ZVols are ZFS volumes that present as raw block devices. They are the backing st
 4. Optionally enable encryption (Advanced Security section)
 
 ZVols appear inline in the dataset table with a disk icon to distinguish them from regular datasets.
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/zvols` | List all ZVols |
-| `POST` | `/api/zvol/create` | Create a ZVol |
-| `POST` | `/api/zvol/edit` | Edit ZVol properties |
-| `POST` | `/api/zvol/delete` | Delete a ZVol |
 
 ---
 
@@ -165,16 +135,6 @@ Snapshots are read-only point-in-time copies of a dataset.
 
 Snapshots are listed in a collapsible tree per dataset. The snapshot list spans all pools.
 
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/snapshots` | List all snapshots |
-| `POST` | `/api/snapshots` | Create a snapshot |
-| `POST` | `/api/snapshots/restore` | Roll back to a snapshot |
-| `POST` | `/api/snapshots/clone` | Clone to a new dataset |
-| `POST` | `/api/snapshots/delete` | Delete a snapshot |
-
 ---
 
 ## Snapshot Schedules
@@ -188,27 +148,17 @@ Automated snapshot policies run in the background. Each policy is a combination 
 
 Snapshot names follow the pattern `auto-YYYY-MM-DDTHH:MM:SS`.
 
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/snapshot-schedules` | List all policies |
-| `POST` | `/api/snapshot-schedules` | Create a policy |
-| `PUT` | `/api/snapshot-schedules/{id}` | Update a policy |
-| `DELETE` | `/api/snapshot-schedules/{id}` | Delete a policy |
-| `POST` | `/api/snapshot-schedules/{id}/run-now` | Trigger immediately |
-
 ---
 
 ## Scrub Management
 
 ZFS scrub reads every block in the pool and verifies checksums, catching silent data corruption.
 
-| Operation | API |
+| Operation | How to access |
 |---|---|
-| Start scrub | `POST /api/pool/scrub/start` |
-| Stop scrub | `POST /api/pool/scrub/stop` |
-| View progress | `GET /api/pool/scrub/status` |
+| Start scrub | Pool tab → **Scrub → Start** |
+| Stop scrub | Pool tab → **Scrub → Stop** |
+| View progress | Pool tab → **Scrub** (shows progress and last scrub date) |
 
 ### Auto-scrub schedule
 
@@ -229,29 +179,39 @@ Configure a recurring scrub in **Pool tab → Scrub → Schedule**:
 
 The **Disks** tab lists all non-system disks with:
 
-| Column | Source |
+| Column | Description |
 |---|---|
-| Vendor / Model / Serial | `lsblk` + `smartctl -j -i` |
-| Type (SSD/HDD/NVMe) | `lsblk` rotational flag |
-| Temperature | `smartctl` (SATA/SAS) or `nvme smart-log` (NVMe) |
+| Vendor / Model / Serial | Drive identification |
+| Type | SSD / HDD / NVMe |
+| Temperature | Current drive temperature |
 | SMART wearout % | Percentage health remaining |
-| Pool membership | Parsed from `zpool status -P` |
-| Health color | Green / Yellow / Red based on wearout threshold |
+| Pool membership | Which pool(s) the disk belongs to |
+| Health color | Green (healthy) / Yellow (warning) / Red (failing) |
 
-A background goroutine refreshes disk data every 5 minutes. The **Refresh** button triggers an immediate re-read.
+Disk data refreshes automatically every 5 minutes. Click **Refresh** for an immediate re-read.
 
-### API
+### Health color thresholds
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/disks` | List all physical disks with SMART data |
-| `POST` | `/api/disks/scan` | Run `smartctl` scan on all disks |
-| `POST` | `/api/disks/refresh` | Re-read SMART data immediately |
+| Color | Condition |
+|---|---|
+| Green | Wearout > 20% and no SMART errors |
+| Yellow | Wearout 10–20% or reallocated sector count > 0 |
+| Red | Wearout < 10% or SMART self-test failed |
+
+---
+
+## File Browser
+
+Browse, inspect, and manage files within a dataset directly from the portal.
+
+Click the **⋮** (three dots) menu on any dataset and select **Browse Files**.
+
+The File Browser shows file names, sizes, permissions, owner, group, and last modified date. Admin users can change ownership (chown) and permissions (chmod), optionally applying recursively.
+
+See [File Sharing → File Browser](File-Sharing#file-browser) for full details.
 
 ---
 
 ## Folder TreeMap
 
-The Folder TreeMap (available from dataset context menus) scans the dataset's mountpoint using `du -b -d 6` and renders a visual treemap of folder sizes. This helps identify which subdirectories are consuming space.
-
-The scan runs with `sudo` (required for some directories) and is cached per dataset path.
+The Folder TreeMap (available from the dataset **⋮** menu) scans the dataset and renders a visual treemap of folder sizes. This helps identify which subdirectories are consuming space.

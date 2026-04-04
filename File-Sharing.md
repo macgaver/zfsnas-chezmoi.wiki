@@ -19,24 +19,14 @@ SMB shares allow Windows, macOS, and Linux clients to access datasets over the n
 4. Set per-user access (see below)
 5. Click **Create**
 
-The portal writes `/etc/samba/smb.conf` and reloads `smbd`.
+The portal writes the Samba configuration and reloads the service.
 
 ### Per-user access control
 
 Each user can be granted access to a share with either **Read/Write** or **Read-Only** access:
 
-- Users with Read/Write are listed in the Samba `write list`
-- Users with Read-Only are listed in the Samba `read list`
-
-This maps to these `smb.conf` directives:
-
-```ini
-[sharename]
-   path = /data/media
-   valid users = alice bob carol
-   write list = alice
-   read list = bob carol
-```
+- Users with Read/Write can create, modify, and delete files
+- Users with Read-Only can only read files
 
 ### SMB global configuration
 
@@ -46,38 +36,28 @@ Click **Configure** in the SMB Shares tab to open global Samba settings:
 |---|---|
 | Workgroup | Windows workgroup name (default: `WORKGROUP`) |
 | Server string | Description shown in network browsing |
-| Home dataset | Dataset to use for per-user home folders (`[homes]` section) |
+| Home dataset | Dataset to use for per-user home folders |
 
 ### User home folders
 
-When **SMB Home Folder** is enabled on a user account, the portal calls `EnsureSMBHomeDir()` to create a personal directory under the configured home dataset. A `[homes]` section is written to `smb.conf`.
+When **SMB Home Folder** is enabled on a user account, the portal creates a personal directory under the configured home dataset. Each user can only access their own home folder.
 
 ### SMB user passwords
 
-SMB uses its own password database (`smbpasswd`), separate from the portal login. Set or change an SMB password:
+SMB uses its own password database, separate from the portal login.
 
 - **Admin:** any user's SMB password can be set via **Sharing → SMB Shares → Set Password**
 - **Self-service:** users can change their own SMB password from their profile
 
-New users created in the portal with a password get their SMB password set automatically.
+New users created in the portal get their SMB password set automatically.
 
 ### Active SMB sessions
 
-The SMB Shares tab shows currently connected clients (via `smbstatus -S`). Sessions are listed per share with the client IP and username.
+The SMB Shares tab shows currently connected clients. Sessions are listed per share with the client IP and username.
 
-### API
+### File Browser
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/shares` | List SMB shares |
-| `POST` | `/api/shares` | Create a share |
-| `PUT` | `/api/shares/{name}` | Update a share |
-| `DELETE` | `/api/shares/{name}` | Delete a share |
-| `GET` | `/api/shares/status` | Samba service status |
-| `POST` | `/api/shares/service` | Start/stop Samba (`{"action":"start"\|"stop"}`) |
-| `POST` | `/api/shares/set-password` | Set an SMB user password |
-| `GET` | `/api/smb/global-config` | Get global Samba settings |
-| `PUT` | `/api/smb/global-config` | Update global Samba settings |
+Click the **⋮** (three dots) menu on any SMB share and select **Browse Files** to open the File Browser. See [File Browser](#file-browser) below.
 
 ---
 
@@ -98,8 +78,6 @@ NFS (Network File System) exports let Linux and macOS clients mount datasets dir
    - **root_squash / no_root_squash** — whether to map the client's root user to `nobody`
 4. Click **Create**
 
-The portal writes `/etc/exports` and calls `exportfs -ra`.
-
 ### Mounting from a client
 
 **Linux:**
@@ -117,16 +95,9 @@ mount -t nfs <server-ip>:/data/media /Volumes/nas
 192.168.1.10:/data/media  /mnt/nas  nfs  defaults  0  0
 ```
 
-### API
+### File Browser
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/nfs/shares` | List NFS exports |
-| `POST` | `/api/nfs/shares` | Create an export |
-| `PUT` | `/api/nfs/shares/{id}` | Update an export |
-| `DELETE` | `/api/nfs/shares/{id}` | Delete an export |
-| `GET` | `/api/nfs/status` | NFS service status |
-| `POST` | `/api/nfs/service` | Start/stop NFS |
+Click the **⋮** (three dots) menu on any NFS share and select **Browse Files** to open the File Browser. See [File Browser](#file-browser) below.
 
 ---
 
@@ -136,17 +107,9 @@ iSCSI allows block-level access to ZVols over the network. This is used by hyper
 
 ### Prerequisites
 
-iSCSI requires `targetcli-fb`. Install it from **Prerequisites** tab or:
+iSCSI requires `targetcli-fb`. Click **Enable iSCSI Feature** in the **Prerequisites** tab to install it.
 
-```bash
-sudo apt-get install targetcli-fb
-```
-
-The iSCSI nav item in the Sharing section is greyed out until `targetcli-fb` is installed. Click **Enable iSCSI Feature** to install it.
-
-### Architecture
-
-The portal uses `targetcli-fb` as the iSCSI backend (Linux LIO). Configuration is stored in `config/iscsi.json` and applied via a full teardown+rebuild pipeline: the portal generates a complete `targetcli` command sequence and pipes it to `targetcli` under sudo.
+The iSCSI nav item in the Sharing section is greyed out until `targetcli-fb` is installed.
 
 ### Setting up iSCSI
 
@@ -166,13 +129,7 @@ Hosts (initiator IQNs) are stored in the portal's config and reused across share
 
 ### Service control
 
-| Button | Action |
-|---|---|
-| Start | `systemctl start rtslib-fb-targetctl` (or `targetclid` / `tgt`) |
-| Stop | `systemctl stop …` |
-| Restart | `systemctl restart …` |
-
-The portal auto-detects which service name is installed.
+Use the **Start**, **Stop**, and **Restart** buttons in the iSCSI tab to control the service. The portal auto-detects which service name is installed.
 
 ### Connecting from a client
 
@@ -190,22 +147,49 @@ iscsiadm -m session
 
 **Windows:** iSCSI Initiator → Discovery tab → enter server IP and port 3260.
 
-### API
+---
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/iscsi/config` | Get iSCSI configuration |
-| `PUT` | `/api/iscsi/config` | Update global iSCSI settings |
-| `GET` | `/api/iscsi/shares` | List iSCSI targets |
-| `POST` | `/api/iscsi/shares` | Create an iSCSI target |
-| `PUT` | `/api/iscsi/shares/{id}` | Update a target |
-| `DELETE` | `/api/iscsi/shares/{id}` | Delete a target |
-| `GET` | `/api/iscsi/status` | iSCSI service status |
-| `POST` | `/api/iscsi/service` | Start/stop/restart iSCSI |
-| `GET` | `/api/iscsi/hosts` | List registered initiator hosts |
-| `POST` | `/api/iscsi/hosts` | Add a host |
-| `PUT` | `/api/iscsi/hosts/{id}` | Update a host |
-| `DELETE` | `/api/iscsi/hosts/{id}` | Delete a host |
+## File Browser
+
+The File Browser lets you navigate, inspect, and manage files within any dataset, SMB share, or NFS share directly from the portal — without needing a separate file manager or shell access.
+
+### Opening the File Browser
+
+Click the **⋮** (three dots) menu on any:
+- **Dataset** — from the Datasets tab
+- **SMB share** — from the Sharing → SMB Shares tab
+- **NFS share** — from the Sharing → NFS Shares tab
+
+Then select **Browse Files**.
+
+### Navigation
+
+The File Browser opens a modal showing the contents of the selected path. A **breadcrumb bar** at the top shows your current location and lets you click any parent folder to navigate back.
+
+For each item the browser shows:
+- Name
+- Size
+- Permissions (e.g. `rwxr-xr-x`)
+- Owner and group
+- Last modified date
+
+### Ownership and permissions (admin only)
+
+Admin users can change ownership and permissions on any file or folder:
+
+**Change ownership (chown):**
+1. Click the **⋮** menu on any file or folder
+2. Select **Change Owner**
+3. Choose the new owner and group from the dropdown (populated from system users and groups)
+4. Optionally check **Recursive** to apply to all contents
+
+**Change permissions (chmod):**
+1. Click the **⋮** menu on any file or folder
+2. Select **Change Permissions**
+3. Enter the permission mode (e.g. `755`, `644`)
+4. Optionally check **Recursive** to apply to all contents
+
+> **Note:** These operations require the `browse_files` permission for standard-role users. All chown/chmod actions are written to the audit log.
 
 ---
 
@@ -219,4 +203,3 @@ iscsiadm -m session
 | Performance | Good | Good | Excellent (near-native) |
 | Use case | General file sharing | Unix workloads, backups | VMs, databases, raw block |
 | ZFS object type | Dataset | Dataset | ZVol |
-| Requires sudo | Yes (smb.conf, smbpasswd) | Yes (/etc/exports) | Yes (targetcli) |

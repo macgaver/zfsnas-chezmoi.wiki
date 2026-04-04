@@ -6,9 +6,9 @@ ZFS NAS Portal supports three replication modes:
 
 | Mode | How it works | Use case |
 |---|---|---|
-| **Local replication** | `zfs send \| zfs recv` on the same host | Dataset-to-dataset copy within the same server |
-| **Remote replication** | `zfs send` piped over SSH to a remote host | Off-site backup to another ZFS server |
-| **InterLink push** | Push snapshots to an InterLink server | Replicate to another ZNAS portal instance |
+| **Local replication** | Dataset-to-dataset copy on the same server | Local backup or data migration |
+| **Remote replication** | Snapshots pushed over SSH to a remote host | Off-site backup to another ZFS server |
+| **InterLink push** | Push snapshots to another ZNAS portal instance | Replicate between two ZNAS portals |
 
 ---
 
@@ -26,23 +26,11 @@ Local replication copies a dataset (and all its snapshots) to another dataset on
 4. Choose whether to replicate **recursively** (includes child datasets)
 5. Click **Run** or **Schedule**
 
-Under the hood, the portal runs `zfs send -R <source>@<snapshot> | zfs recv -F <destination>` on the local host.
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/replication/tasks` | List replication tasks |
-| `POST` | `/api/replication/tasks` | Create a task |
-| `PUT` | `/api/replication/tasks/{id}` | Update a task |
-| `DELETE` | `/api/replication/tasks/{id}` | Delete a task |
-| `POST` | `/api/replication/tasks/{id}/run` | Run a task immediately |
-
 ---
 
 ## Remote Replication (SSH)
 
-Remote replication sends ZFS snapshots to another server over SSH using `zfs send` / `zfs recv`.
+Remote replication sends ZFS snapshots to another server over SSH.
 
 ### Setup
 
@@ -50,7 +38,7 @@ Remote replication sends ZFS snapshots to another server over SSH using `zfs sen
 
 1. Create a dedicated SSH user for replication (e.g. `zfsrepl`)
 2. Add the portal server's SSH public key to `~zfsrepl/.ssh/authorized_keys`
-3. Grant the `zfsrepl` user `zfs recv` permission on the destination dataset:
+3. Grant the `zfsrepl` user receive permission on the destination dataset:
    ```bash
    sudo zfs allow zfsrepl receive,create,mount tank/backup
    ```
@@ -68,19 +56,9 @@ Remote replication sends ZFS snapshots to another server over SSH using `zfs sen
    - **Destination dataset** (on the remote host)
 4. Set a **schedule** or run manually
 
-### How it works
-
-```
-portal server                   remote server
-─────────────                   ─────────────
-zfs send -R src@snap  ──SSH──►  zfs recv dest
-```
-
-The portal runs `zfs send` locally and pipes the output through an SSH connection to `zfs recv` on the remote host. No intermediate file is written — the stream is direct.
-
 ### Resumable replication
 
-If a replication is interrupted, the portal uses ZFS resume tokens (`zfs send -t <token>`) to resume where it left off rather than re-sending the full snapshot stream.
+If a replication is interrupted, the portal automatically resumes where it left off rather than re-sending the full snapshot stream.
 
 ---
 
@@ -123,25 +101,7 @@ InterLink is a push-based replication protocol that allows one ZNAS portal insta
 
 ### ZFS delegation for InterLink
 
-InterLink push uses `zfs allow` to delegate ZFS permissions to the service account, enabling `zfs send` without root:
-
-```bash
-sudo zfs allow zfsnas snapshot,send,receive,create,mount <pool>
-```
-
-This is applied automatically when InterLink push is configured. The sudoers entry for `zfs allow *` in [Security](Security) covers this requirement.
-
-### API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/interlink/peers` | List registered InterLink peers |
-| `POST` | `/api/interlink/peers` | Register a new peer |
-| `DELETE` | `/api/interlink/peers/{id}` | Remove a peer |
-| `POST` | `/api/interlink/peers/{id}/test` | Test connectivity to a peer |
-| `GET` | `/api/interlink/server` | Get InterLink server settings |
-| `PUT` | `/api/interlink/server` | Update InterLink server settings |
-| `POST` | `/api/push-interlink/push` | Trigger an InterLink push |
+InterLink push automatically delegates the required ZFS permissions to the service account so that replication can run without requiring root. This is applied automatically when InterLink push is configured.
 
 ---
 
@@ -151,7 +111,7 @@ This is applied automatically when InterLink push is configured. The sudoers ent
 |---|---|---|---|
 | Network required | No | Yes | Yes |
 | SSH key management | No | Yes (manual) | No (automatic) |
-| Transport | In-process pipe | SSH tunnel | HTTPS WebSocket |
+| Transport | Local | SSH tunnel | HTTPS |
 | Compression | ZFS native | ZFS native | ZFS native |
 | Resumable | Yes | Yes | Yes |
 | Schedule support | Yes | Yes | Yes |
@@ -162,7 +122,7 @@ This is applied automatically when InterLink push is configured. The sudoers ent
 
 ## Scheduling replication
 
-Any replication task can be scheduled with the same frequency options as snapshot schedules:
+Any replication task can be scheduled with these frequency options:
 
 - Hourly
 - Daily (at a specific hour)
@@ -178,7 +138,6 @@ Scheduled tasks appear in the task list with their next run time.
 | Problem | Solution |
 |---|---|
 | SSH connection refused | Verify the remote host, port, and that the SSH user has the correct authorized_keys entry |
-| `zfs recv` permission denied | Run `zfs allow <user> receive,create,mount <dataset>` on the remote |
+| Permission denied on destination | Run `zfs allow <user> receive,create,mount <dataset>` on the remote |
 | Replication stalls | Check for snapshot name conflicts on the destination; delete the destination and retry |
-| InterLink enrollment fails | Verify the enrollment token hasn't expired; check that the peer URL is reachable from the client |
-| `zfs allow` not working | Ensure `zfs allow *` is in the sudoers whitelist for the `zfsnas` user |
+| InterLink enrollment fails | Verify the enrollment token hasn't expired; check that the peer URL is reachable |

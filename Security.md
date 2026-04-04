@@ -33,17 +33,19 @@ The whitelist is divided into named aliases:
 
 | Alias | Commands | Introduced |
 |---|---|---|
-| `ZFSNAS_ZFS` | `zpool`/`zfs` create, import, status, scrub, offline/online, clear, replace, send, recv, load-key, unload-key, allow | v1.0.0+ |
-| `ZFSNAS_SMB` | `systemctl` smbd/nmbd, `useradd`, `smbpasswd`, `chmod 777`, `tee /etc/samba/smb.conf`, `smbstatus -S` | v1.0.0+ |
-| `ZFSNAS_NFS` | `exportfs -ra`, `systemctl` nfs-server, `tee /etc/exports` | v2.0.0+ |
-| `ZFSNAS_SMART` | `smartctl -j -a`, `smartctl -j -i`, `nvme smart-log -o json` | v1.0.0+ |
-| `ZFSNAS_DISK` | `wipefs -a`, `sgdisk`, `dd if=/dev/zero`, `partprobe`, `udevadm settle`, `blkid` | v1.0.0+ |
-| `ZFSNAS_ISCSI` | `targetcli`, `systemctl` rtslib-fb-targetctl/targetclid/tgt | v6.1.0+ |
-| `ZFSNAS_MINIO` | `wget` (minio/mc binaries), `useradd` minio-user, `mkdir`, `chown`, `chmod`, service control | v6.3.20+ |
-| `ZFSNAS_UPS` | `apt-get purge` nut, `systemctl` nut-server/nut-client, `nut-scanner`, NUT config file writes | v6.3.22+ |
-| `ZFSNAS_SCAN` | `du -b -d 6 *` (Folder TreeMap) | v6.0.0+ |
-| `ZFSNAS_SYSTEM` | `timedatectl`, `shutdown`, `reboot`, `modprobe zfs`, `systemctl restart zfsnas`, ARC sysfs tee | v1.0.0+ |
-| `ZFSNAS_APT` | `apt-get update/install/upgrade`, service unit file tee, `systemctl daemon-reload/enable` | v1.0.0+ |
+| `ZFSNAS_ZFS` | `zpool`/`zfs` — pool and dataset operations, snapshots, encryption keys, replication, delegation | v1.0.0+ |
+| `ZFSNAS_SMB` | Samba service control, user provisioning, `tee /etc/samba/smb.conf`, `smbstatus -S` | v1.0.0+ |
+| `ZFSNAS_NFS` | `exportfs -ra`, NFS service control, `tee /etc/exports` | v2.0.0+ |
+| `ZFSNAS_SMART` | `smartctl`, `nvme smart-log` — disk health data | v1.0.0+ |
+| `ZFSNAS_DISK` | `wipefs`, `sgdisk`, `dd`, `partprobe`, `udevadm settle`, `blkid` — disk wipe before pool creation | v1.0.0+ |
+| `ZFSNAS_ISCSI` | `targetcli`, iSCSI service control | v6.1.0+ |
+| `ZFSNAS_MINIO` | MinIO/mc binary download, system account setup, service control | v6.3.20+ |
+| `ZFSNAS_UPS` | NUT service control, config file writes, `nut-scanner`, NUT uninstall | v6.3.22+ |
+| `ZFSNAS_SCAN` | `du -b -d 6 *` — Folder TreeMap usage scan | v6.0.0+ |
+| `ZFSNAS_FILES` | `find`, `chown`, `chmod`, `mkdir -p`, `rmdir` — all scoped to ZFS mount paths (e.g. `/mnt/*`) | v6.4.3+ |
+| `ZFSNAS_SYSTEM` | `timedatectl`, `shutdown`, `modprobe zfs`, portal restart, ARC sysfs writes | v1.0.0+ |
+| `ZFSNAS_APT` | `apt-get update/install/upgrade/remove`, systemd service unit setup | v1.0.0+ |
+| `ZFSNAS_SECURITY` | `tee /etc/sudoers.d/zfsnas`, `cat /etc/sudoers.d/zfsnas` — Sudoers Hardening self-management | v6.3.31+ |
 
 ### Step 3 — Update the systemd service
 
@@ -56,23 +58,29 @@ ExecStart=/opt/zfsnas/zfsnas
 
 ---
 
+## Sudoers Hardening (in-portal management)
+
+Once the hardened sudoers entry is in place, the portal can manage its own sudoers file from the **Prerequisites** tab:
+
+- **Review** — shows a diff between the installed sudoers file and what the current version of the portal requires. New commands added in a portal update are highlighted.
+- **Apply** — writes the updated sudoers file. You can approve or suppress individual changes.
+- **Convert to sudo-all** — replaces the hardened entry with a simple `NOPASSWD: ALL` for troubleshooting.
+
+---
+
 ## TLS / HTTPS
 
 - The portal is **HTTPS-only** — there is no HTTP fallback or redirect
-- A self-signed certificate is generated on first run at `config/certs/server.crt` + `config/certs/server.key`
-- To use a CA-signed certificate, replace those two files and restart the portal
-- Certificate management (import, list, activate, restart) is available via **Settings → Certificates** (`handlers/certs.go`)
+- A self-signed certificate is generated on first run
+- To use a CA-signed certificate, go to **Settings → Certificate Management** to import and activate it without manual file copying
 
-### Replacing the certificate
+### Replacing the certificate manually
 
 ```bash
-# Copy your certificate and key
 cp your-cert.pem /opt/zfsnas/config/certs/server.crt
 cp your-key.pem  /opt/zfsnas/config/certs/server.key
 sudo systemctl restart zfsnas
 ```
-
-Or use the in-portal **Settings → Certificate Management** UI to upload and activate a new certificate without manual file copying.
 
 ---
 
@@ -80,44 +88,33 @@ Or use the in-portal **Settings → Certificate Management** UI to upload and ac
 
 ### Session cookies
 
-- `HttpOnly` — not accessible to JavaScript
-- `Secure` — only sent over HTTPS
-- Session tokens are cryptographically random (from `internal/secret/`)
-- Sessions expire after inactivity; cleanup goroutine runs every 15 minutes
+- Cookies are `HttpOnly` (not accessible to JavaScript) and `Secure` (HTTPS only)
+- Sessions expire after inactivity
+- Failed login attempts are rate-limited per IP address
+- All login attempts are written to the audit log with the client IP
 
-### Three user roles
+### User roles
 
 | Role | What they can do |
 |---|---|
 | `admin` | Everything — create/delete pools, datasets, users, shares; use the web terminal |
+| `standard` | Configurable subset of admin actions controlled by 11 individual permission flags |
 | `read-only` | View all data; no mutations; no terminal |
 | `smb-only` | Samba authentication only; cannot access the portal web UI |
-
-### Rate limiting
-
-Login attempts are rate-limited per IP address to slow down brute-force attacks.
-
-### Audit logging
-
-Every login attempt (success and failure) is written to `config/audit.log` with:
-- Timestamp
-- Username
-- Client IP (from `X-Forwarded-For`, `X-Real-IP`, or `RemoteAddr`)
-- Action (`login_success` or `login_failed`)
 
 ---
 
 ## Web terminal security
 
-The web terminal (`/ws/terminal`) runs a shell as the `zfsnas` service user. With the hardened sudoers entry, any `sudo` command typed in the terminal is still limited to the whitelist — the terminal does not grant additional privileges beyond what the service account already has.
+The web terminal runs a shell as the `zfsnas` service user. With the hardened sudoers entry, any `sudo` command typed in the terminal is limited to the whitelist — the terminal does not grant additional privileges beyond what the service account already has.
 
-To disable the terminal entirely, you can remove the `/ws/terminal` route from `handlers/router.go` and rebuild.
+Access to the terminal can be restricted per-user using the **Terminal** permission flag on standard-role users.
 
 ---
 
 ## Security headers
 
-The `SecurityHeaders` middleware applies these headers to every response:
+Every response includes these headers:
 
 | Header | Value |
 |---|---|
@@ -127,24 +124,7 @@ The `SecurityHeaders` middleware applies these headers to every response:
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | Restricts geolocation, camera, microphone |
 
-### Cross-origin protection
-
-The `EnforceOrigin` middleware rejects cross-origin requests on mutating methods (POST, PUT, DELETE, PATCH). The `Origin` header must match the request host.
-
----
-
-## Notes on specific sudo entries
-
-| Entry | Why it's needed |
-|---|---|
-| `chmod 777 *` | Applied to newly created SMB share paths. Tighten to `/usr/bin/chmod 777 /data/*` if all shares live under `/data` |
-| `dd if=/dev/zero *` | Wipes disk before pool creation; destructive by design |
-| `tee /etc/samba/smb.conf` | Write-only; only the specific path is allowed (no wildcard) |
-| `zfs allow *` | Required for InterLink push and scheduled replication delegation |
-| `zfs load-key *` | Required for ZFS native encryption auto-mount at startup |
-| `targetcli` | Full command allowed because targetcli takes a script via stdin |
-| `wget -q -O /usr/local/bin/minio *` | Downloads MinIO binary; destination path is fixed |
-| `env DEBIAN_FRONTEND=... apt-get purge ...` | NUT uninstall; `env` wrapper is required to suppress interactive prompts |
+Cross-origin requests on mutating methods (POST, PUT, DELETE, PATCH) are rejected — the `Origin` header must match the request host.
 
 ---
 

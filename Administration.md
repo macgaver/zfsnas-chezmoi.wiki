@@ -8,8 +8,7 @@ Go to **Settings** to configure global portal options:
 |---|---|
 | **Port** | HTTPS port (default: 8443); requires portal restart to take effect |
 | **Storage unit** | `GB` (SI: 1 GB = 1,000,000,000 bytes) or `GiB` (binary: 1 GiB = 1,073,741,824 bytes) |
-| **Timezone** | System timezone; applied via `timedatectl set-timezone` |
-| **Read-only API key** | Bearer token for `/api/v2.0/` integration endpoints |
+| **Timezone** | System timezone |
 
 ---
 
@@ -17,11 +16,8 @@ Go to **Settings** to configure global portal options:
 
 Change the system timezone from **Settings → Timezone**:
 
-1. The portal calls `GET /api/settings/timezone` to get the current timezone and list of available zones
-2. Select a new timezone from the dropdown
-3. Click **Save** — the portal calls `sudo timedatectl set-timezone <tz>`
-
-On minimal installs without `timedatectl`, the portal falls back to walking `/usr/share/zoneinfo/` to build the timezone list.
+1. Select a new timezone from the dropdown
+2. Click **Save**
 
 ---
 
@@ -40,16 +36,7 @@ The audit log records every significant action. Access it at **Audit** in the si
 | **Users** | User create/update/delete, password change, TOTP enable/disable |
 | **System** | OS updates applied, binary update, timezone change, reboot, shutdown |
 | **Encryption** | Key generate/import/export/delete, pool lock/unlock |
-
-### Log format
-
-`config/audit.log` is JSON Lines format — one JSON object per line:
-
-```json
-{"time":"2026-03-15T14:32:01Z","user":"alice","action":"create_snapshot","detail":"tank/data@2026-03-15","ip":"192.168.1.5"}
-```
-
-The log is append-only and never truncated by the portal. Back it up separately if you need long-term retention.
+| **File Browser** | chown and chmod operations on files and directories |
 
 ### Filtering
 
@@ -58,29 +45,17 @@ The Audit page supports filtering by:
 - **Action** — filter by action type
 - **Date range** — from/to date picker
 
-### API
-
-| Method | Path | Returns |
-|---|---|---|
-| `GET` | `/api/audit` | Full audit log as JSON array |
+The log is stored in `config/audit.log` and is never truncated by the portal. Back it up separately if you need long-term retention.
 
 ---
 
 ## OS Updates
 
-Check for and apply `apt` package updates from **Settings → OS Updates**:
+Check for and apply package updates from **Settings → OS Updates**:
 
-1. Click **Check for Updates** — calls `apt-get --simulate upgrade` and parses `Inst` lines to list available updates (kept-back packages are excluded)
+1. Click **Check for Updates** — lists available package updates
 2. Review the package list
-3. Click **Apply Updates** — streams `apt-get upgrade -y` output live over WebSocket
-
-### WebSocket endpoint
-
-```
-GET /ws/updates-apply
-```
-
-The browser receives lines of `apt-get upgrade` output until the process completes.
+3. Click **Apply Updates** — streams output live while updates install
 
 ---
 
@@ -88,35 +63,22 @@ The browser receives lines of `apt-get upgrade` output until the process complet
 
 Update the portal binary in-place from **Settings → Binary Update**:
 
-1. Click **Check for Updates** — `GET /api/binary-update/check` queries the GitHub Releases API
+1. Click **Check for Updates** — queries the GitHub Releases API
 2. If a newer version is available, a **Update to vX.Y.Z** button appears
-3. Click the button — the portal downloads the new binary over WebSocket and replaces itself on disk
-4. The portal restarts the `zfsnas` systemd service
+3. Click the button — the portal downloads the new binary and replaces itself on disk
+4. The portal restarts automatically
 
-### Semver guard
-
-Downgrading to an older version is blocked (semver comparison). This prevents accidental config format regressions when going back to a version that didn't support a new config field.
-
-### WebSocket endpoint
-
-```
-GET /ws/binary-update-apply
-```
-
-Streams download progress and status messages.
+Downgrading to an older version is blocked to prevent accidental configuration regressions.
 
 ---
 
 ## Web Terminal
 
-The web terminal provides a full PTY shell in the browser (admin only).
+The web terminal provides a full shell in the browser (admin only, or standard users with the **Terminal** permission).
 
-- Powered by **xterm.js** on the frontend
-- Connected over WebSocket to `/ws/terminal`
-- Runs a shell as the `zfsnas` service user
-- Sudo commands are limited to the sudoers whitelist
+Access via the **Terminal** icon in the sidebar.
 
-Access via the **Terminal** icon in the sidebar (visible to admin users only).
+The terminal runs as the `zfsnas` service user. With hardened sudoers, any `sudo` commands are still limited to the whitelist — the terminal does not grant additional privileges.
 
 ---
 
@@ -126,24 +88,28 @@ The **Prerequisites** tab checks for and installs required system packages.
 
 ### Status checks
 
-| Package | Checked how |
+| Package | Purpose |
 |---|---|
-| `zfsutils-linux` | `which zpool` |
-| `samba` | `which smbd` |
-| `nfs-kernel-server` | `which exportfs` |
-| `smartmontools` | `which smartctl` |
-| `nvme-cli` | `which nvme` |
-| `util-linux` | `which lsblk` |
-| Systemd service | Check if `zfsnas.service` exists and is enabled |
-| Sudo mode | Check process UID and sudoers config |
+| `zfsutils-linux` | ZFS pool and dataset management |
+| `samba` | SMB file sharing |
+| `nfs-kernel-server` | NFS exports |
+| `smartmontools` | SMART disk health |
+| `nvme-cli` | NVMe health and temperature |
+| `util-linux` | Disk listing |
+| Systemd service | Ensures the portal starts at boot |
+| Sudo mode | Shows current sudo configuration |
 
 ### Installing packages
 
-Click **Install Missing Packages** to install all missing required packages. Output streams live over WebSocket to `/ws/prereqs-install`.
+Click **Install Missing Packages** to install all missing required packages. Installation progress streams live in the browser.
+
+### Optional features
+
+Optional packages (iSCSI, NUT/UPS, MinIO/S3) are shown as separate items. Click **Enable** next to each feature to install it.
 
 ### Registering the systemd service
 
-Click **Register Service** to write and enable `zfsnas.service`. This ensures the portal starts automatically on boot.
+Click **Register Service** to write and enable the systemd unit. This ensures the portal starts automatically on boot.
 
 ---
 
@@ -151,11 +117,11 @@ Click **Register Service** to write and enable `zfsnas.service`. This ensures th
 
 The power menu (accessible from the user avatar in the top right) provides:
 
-| Action | Command |
+| Action | Description |
 |---|---|
-| **Restart Portal** | `sudo systemctl restart zfsnas` |
-| **Reboot System** | `sudo shutdown -r now` |
-| **Shutdown System** | `sudo shutdown -h now` |
+| **Restart Portal** | Restarts the `zfsnas` service |
+| **Reboot System** | Reboots the server |
+| **Shutdown System** | Shuts down the server |
 
 All power actions are admin-only and written to the audit log.
 
@@ -167,7 +133,7 @@ Go to **Settings → Certificates** to manage TLS certificates:
 
 | Operation | Description |
 |---|---|
-| **List** | Show all certificates in `config/certs/` |
+| **List** | Show all certificates stored in the portal |
 | **Upload** | Import a new cert/key pair (PEM format) |
 | **Activate** | Switch the active certificate (requires portal restart) |
 | **Export** | Download the current certificate |
@@ -204,6 +170,6 @@ ZFS NAS Portal implements the **TrueNAS** widget API from [homepage.dev](https:/
       enablePools: true
 ```
 
-> `version: 1` is required. The WebSocket transport (v2 default) is not implemented.
+> `version: 1` is required. Create the API key in **Settings → API Keys**. See [User Management → API Keys](User-Management#api-keys).
 
 The widget shows pool health, dataset count, and free space.
