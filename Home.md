@@ -1,5 +1,3 @@
-# ZNAS — Wiki
-
 Welcome to the **ZNAS** wiki. This is the official documentation for setting up, configuring, and operating your ZFS NAS server through the portal.
 
 ## What is ZNAS?
