@@ -1,5 +1,3 @@
-# Monitoring and Alerts
-
 ## System Dashboard
 
 The Dashboard shows 24-hour time-series charts for all key system metrics, sampled every 5 minutes.

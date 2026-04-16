@@ -1,5 +1,3 @@
-# UPS Management
-
 ## Overview
 
 ZNAS integrates with **Network UPS Tools (NUT)** to monitor an attached UPS (Uninterruptible Power Supply) and automatically shut down the server when battery thresholds are reached.

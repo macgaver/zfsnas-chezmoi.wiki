@@ -1,5 +1,3 @@
-# Installation
-
 Choose the guide that matches your deployment:
 
 | Guide | When to use |

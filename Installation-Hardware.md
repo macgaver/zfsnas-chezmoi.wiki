@@ -1,5 +1,3 @@
-# Installation on Hardware Machine
-
 This guide covers installing ZNAS directly on a physical machine (bare metal).
 
 ---

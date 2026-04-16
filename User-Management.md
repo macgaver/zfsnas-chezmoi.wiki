@@ -1,5 +1,3 @@
-# User Management
-
 ## Roles
 
 The portal has four user roles:

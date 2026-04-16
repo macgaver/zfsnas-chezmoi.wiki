@@ -1,5 +1,3 @@
-# Security
-
 ## Sudo access model
 
 ZNAS requires `sudo` privileges because most ZFS, Samba, NFS, SMART, and system operations must run as root. Three configurations are supported:

@@ -1,5 +1,3 @@
-# Capacity Trends
-
 ## Overview
 
 The Capacity Trend page provides long-term storage capacity charts for each pool and dataset. Unlike the 24-hour system dashboard, capacity data is stored for up to 5 years, allowing you to spot growth trends and plan storage upgrades.

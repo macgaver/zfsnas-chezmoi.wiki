@@ -1,5 +1,3 @@
-# ZFS Basic
-
 This page is a primer on ZFS — the filesystem and volume manager that powers ZNAS. Understanding these concepts will help you make better decisions when configuring storage, encryption, snapshots, and sharing.
 
 ---

@@ -1,5 +1,3 @@
-# Installation as Proxmox VM
-
 Running ZNAS inside a Proxmox VM is a common and well-supported deployment. This guide walks you through creating the VM, installing a minimal Debian 13 guest, applying recommended kernel settings, and then installing ZNAS.
 
 ---

@@ -1,5 +1,3 @@
-# Storage Management
-
 ## ZFS Pools
 
 ### Pool types

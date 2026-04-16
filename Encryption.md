@@ -1,5 +1,3 @@
-# Encryption
-
 ## ZFS Native Encryption
 
 ZNAS supports ZFS native AES-256-GCM encryption for pools and datasets. Encryption is handled entirely by the ZFS kernel module — the portal only manages the key lifecycle.

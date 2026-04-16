@@ -1,5 +1,3 @@
-# Replication
-
 ## Overview
 
 ZNAS supports three replication modes:

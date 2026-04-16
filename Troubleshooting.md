@@ -1,5 +1,3 @@
-# Troubleshooting
-
 ## Portal won't start
 
 ### Binary exits immediately

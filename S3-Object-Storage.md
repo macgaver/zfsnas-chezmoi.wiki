@@ -1,5 +1,3 @@
-# S3 Object Storage
-
 ## Overview
 
 ZNAS includes an optional S3-compatible object server backed by **MinIO**. When enabled, the portal manages the MinIO installation, configuration, IAM users, and buckets entirely from the web UI.

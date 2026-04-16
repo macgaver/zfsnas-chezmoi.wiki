@@ -1,5 +1,3 @@
-# Administration
-
 ## Themes
 
 The portal ships with multiple visual themes. Select one via the **theme icon** (sun/moon) in the top-right corner of the portal.

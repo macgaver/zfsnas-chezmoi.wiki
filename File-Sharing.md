@@ -1,5 +1,3 @@
-# File Sharing
-
 ## SMB (Samba)
 
 SMB shares allow Windows, macOS, and Linux clients to access datasets over the network using the Server Message Block protocol.
