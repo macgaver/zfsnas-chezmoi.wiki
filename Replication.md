@@ -2,7 +2,7 @@
 
 ## Overview
 
-ZFS NAS Portal supports three replication modes:
+ZNAS supports three replication modes:
 
 | Mode | How it works | Use case |
 |---|---|---|

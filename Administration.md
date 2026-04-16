@@ -198,7 +198,7 @@ Then use **Settings → Certificates → Activate** to switch to the new cert an
 
 ## Homepage.dev integration
 
-ZFS NAS Portal implements the **TrueNAS** widget API from [homepage.dev](https://gethomepage.dev/widgets/services/truenas/). Add this to your `services.yaml`:
+ZNAS implements the **TrueNAS** widget API from [homepage.dev](https://gethomepage.dev/widgets/services/truenas/). Add this to your `services.yaml`:
 
 ```yaml
 - My NAS:

@@ -2,7 +2,7 @@
 
 ## Overview
 
-ZFS NAS Portal integrates with **Network UPS Tools (NUT)** to monitor an attached UPS (Uninterruptible Power Supply) and automatically shut down the server when battery thresholds are reached.
+ZNAS integrates with **Network UPS Tools (NUT)** to monitor an attached UPS (Uninterruptible Power Supply) and automatically shut down the server when battery thresholds are reached.
 
 The UPS feature is optional. It is installed from the **Prerequisites** tab and does not affect the portal if not enabled.
 

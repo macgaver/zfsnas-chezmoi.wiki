@@ -163,7 +163,7 @@ The auto-generated unit file (`/etc/systemd/system/zfsnas.service`):
 
 ```ini
 [Unit]
-Description=ZFS NAS Portal
+Description=ZNAS
 After=network.target zfs.target
 
 [Service]

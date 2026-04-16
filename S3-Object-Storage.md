@@ -2,7 +2,7 @@
 
 ## Overview
 
-ZFS NAS Portal includes an optional S3-compatible object server backed by **MinIO**. When enabled, the portal manages the MinIO installation, configuration, IAM users, and buckets entirely from the web UI.
+ZNAS includes an optional S3-compatible object server backed by **MinIO**. When enabled, the portal manages the MinIO installation, configuration, IAM users, and buckets entirely from the web UI.
 
 The S3 Buckets nav item in the Sharing section is greyed out until MinIO is installed. Once enabled, the nav dot turns:
 - **Green** — service is active and buckets exist

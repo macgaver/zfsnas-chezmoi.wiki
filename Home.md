@@ -1,10 +1,10 @@
-# ZFS NAS Portal — Wiki
+# ZNAS — Wiki
 
-Welcome to the **ZFS NAS Portal** (ZNAS) wiki. This is the official documentation for setting up, configuring, and operating your ZFS NAS server through the portal.
+Welcome to the **ZNAS** wiki. This is the official documentation for setting up, configuring, and operating your ZFS NAS server through the portal.
 
-## What is ZFS NAS Portal?
+## What is ZNAS?
 
-ZFS NAS Portal is a self-hosted NAS management web application. It runs as a **single binary** with no database, no Docker, and no Node.js runtime. Everything — the backend, the web frontend, and all static assets — is compiled into one executable that you place next to a `config/` folder and run.
+ZNAS is a self-hosted NAS management web application. It runs as a **single binary** with no database, no Docker, and no Node.js runtime. Everything — the backend, the web frontend, and all static assets — is compiled into one executable that you place next to a `config/` folder and run.
 
 **Key characteristics:**
 
@@ -17,6 +17,7 @@ ZFS NAS Portal is a self-hosted NAS management web application. It runs as a **s
 
 | Section | Description |
 |---|---|
+| [ZFS Basic](ZFS-Basic) | ZFS concepts, key properties, commands, and learning resources |
 | [Installation](Installation) | Choose your deployment type |
 | [Installation — Proxmox VM](Installation-Proxmox-VM) | VM creation, disk passthrough, kernel settings, ZNAS install |
 | [Installation — Hardware Machine](Installation-Hardware) | Quick installer, first-run wizard, upgrading |
