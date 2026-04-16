@@ -17,21 +17,21 @@ ZNAS is a self-hosted NAS management web application. It runs as a **single bina
 
 | Section | Description |
 |---|---|
-| [ZFS Basic](ZFS-Basic) | ZFS concepts, key properties, commands, and learning resources |
 | [Installation](Installation) | Choose your deployment type |
 | [Installation — Proxmox VM](Installation-Proxmox-VM) | VM creation, disk passthrough, kernel settings, ZNAS install |
 | [Installation — Hardware Machine](Installation-Hardware) | Quick installer, first-run wizard, upgrading |
 | [Storage Management](Storage-Management) | Pools, datasets, snapshots, ZVols, scrub, file browser |
-| [File Sharing](File-Sharing) | SMB shares, NFS exports, iSCSI targets, file browser |
 | [Encryption](Encryption) | ZFS native AES-256-GCM, key management, 2FA/TOTP |
-| [Monitoring and Alerts](Monitoring-and-Alerts) | Dashboard, disk health, alert targets |
 | [Capacity Trends](Capacity-Trends) | Long-term capacity charts per pool and dataset |
-| [S3 Object Storage](S3-Object-Storage) | Optional MinIO S3 server integration |
-| [UPS Management](UPS-Management) | NUT UPS daemon, battery widget, shutdown policy |
 | [Replication](Replication) | Local replication, remote SSH push, InterLink |
+| [File Sharing](File-Sharing) | SMB shares, NFS exports, iSCSI targets, file browser |
+| [S3 Object Storage](S3-Object-Storage) | Optional MinIO S3 server integration |
+| [Monitoring and Alerts](Monitoring-and-Alerts) | Dashboard, disk health, alert targets |
+| [UPS Management](UPS-Management) | NUT UPS daemon, battery widget, shutdown policy |
 | [User Management](User-Management) | Roles, permissions, sessions, API keys, TOTP |
 | [Security](Security) | Sudo hardening, TLS, authentication model |
 | [Administration](Administration) | Audit log, binary self-update, OS updates, web terminal |
+| [ZFS Basic](ZFS-Basic) | ZFS concepts, key properties, commands, and learning resources |
 | [Troubleshooting](Troubleshooting) | Common issues and their solutions |
 
 ## Version History at a Glance
