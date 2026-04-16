@@ -28,10 +28,22 @@ Throughout the UI, a padlock icon identifies encrypted pools and datasets:
 - Pool tab: pool header shows a lock
 - Dataset list: lock icon next to encrypted dataset names
 
-### Manually loading/unloading keys
+### Locking and unlocking datasets
 
-- **Load key** — mounts an encrypted pool or dataset; accessible from the pool/dataset **⋮** menu
-- **Unload key** — unmounts and locks an encrypted pool or dataset
+Click the **⋮** (three dots) menu on any encrypted dataset to access:
+
+| Action | Description |
+|---|---|
+| 🔒 **Lock Dataset** | Unmounts the dataset and unloads its key. All data becomes inaccessible until unlocked. |
+| 🔓 **Unlock Dataset** | Loads the key and mounts the dataset, making data accessible again. |
+
+**Locking notes:**
+- The portal checks for active SMB/NFS clients before locking. If connections are open, you are warned and can choose to force-disconnect clients.
+- Locking a dataset that has child datasets will lock those too.
+
+**Unlocking notes:**
+- If the dataset uses a **stored key** (managed by the portal), unlocking is one click — the portal loads the key automatically.
+- If the dataset uses a **passphrase** (`keylocation=prompt`), a prompt appears to enter the passphrase.
 
 ---
 

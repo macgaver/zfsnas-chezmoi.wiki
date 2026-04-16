@@ -1,5 +1,27 @@
 # Administration
 
+## Themes
+
+The portal ships with multiple visual themes. Select one via the **theme icon** (sun/moon) in the top-right corner of the portal.
+
+| Theme | Description |
+|---|---|
+| **Dark** | Default dark interface |
+| **Light** | Clean light interface |
+| **Auto** | Follows the browser's light/dark preference |
+| **Tron** | Cyan glow on dark — inspired by the 1982 film |
+| **Tron Legacy** | Brighter cyan, deeper blacks — inspired by the 2010 film |
+| **Matrix** | Green-on-black terminal aesthetic |
+| **Matrix Reload** | Brighter matrix green variant |
+| **Purple** | Purple accent on dark |
+| **Ghost in the Shell** | Magenta/violet on deep dark |
+| **Dusk** | Warm amber on dark |
+| **Dawn** | Warm golden light theme |
+
+Your theme choice is saved in the browser and restored on next load.
+
+---
+
 ## Settings
 
 Go to **Settings** to configure global portal options:
@@ -61,14 +83,29 @@ Check for and apply package updates from **Settings → OS Updates**:
 
 ## Binary Self-Update
 
-Update the portal binary in-place from **Settings → Binary Update**:
+Update the portal binary in-place from **Platform → ZFSNAS Instant Update**:
 
-1. Click **Check for Updates** — queries the GitHub Releases API
-2. If a newer version is available, a **Update to vX.Y.Z** button appears
-3. Click the button — the portal downloads the new binary and replaces itself on disk
-4. The portal restarts automatically
+1. Click **↻ Check for Releases** — queries the server-side version cache (hits GitHub only when the cache has expired)
+2. If a newer version is available, an **Update to vX.Y.Z** button appears
+3. Click the button — the portal downloads the new binary, verifies its signature, replaces itself on disk, and restarts automatically
 
 Downgrading to an older version is blocked to prevent accidental configuration regressions.
+
+### Version check interval
+
+Click the **⚙** gear icon on the "ZFSNAS Instant Update" card title to configure:
+
+| Setting | Description |
+|---|---|
+| **Check interval** | How often the portal checks for new releases (Daily, Weekly, Monthly, Manual Only) |
+| **Update Train** | Currently always "Stable Releases" |
+| **Auto-Update** | When enabled, the portal automatically installs new versions at the specified time of day — subject to the check interval (e.g. with "Weekly" selected, the nightly auto-update runs only once per week) |
+
+### Release Notes Viewer
+
+Click **≡ Releases Details** on the Platform page to open the Release Notes viewer — a scrollable list of all GitHub release notes fetched from the API.
+
+---
 
 ---
 
@@ -79,6 +116,10 @@ The web terminal provides a full shell in the browser (admin only, or standard u
 Access via the **Terminal** icon in the sidebar.
 
 The terminal runs as the `zfsnas` service user. With hardened sudoers, any `sudo` commands are still limited to the whitelist — the terminal does not grant additional privileges.
+
+### Resizable panels
+
+Both the Terminal and Activity Log panels can be resized by dragging the **handle bar** at the top edge of each panel. Your preferred height is saved in the browser and restored on next load.
 
 ---
 

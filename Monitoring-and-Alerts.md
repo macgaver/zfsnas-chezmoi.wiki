@@ -25,6 +25,25 @@ The top of the Dashboard shows four quick-glance cards:
 
 The top bar shows live Read/Write/Busy sparklines updated every 3 seconds. These reflect the aggregate I/O across all pool member disks.
 
+### Real-time CPU and Memory gauges
+
+The top bar also includes two vertical segmented bar gauges updated every 3 seconds:
+
+**CPU gauge** — shows total CPU utilisation broken down by process:
+
+| Segment colour | What it represents |
+|---|---|
+| Violet | ZFS kernel threads |
+| Blue | NFS server |
+| Orange | Samba (SMB) |
+| Cyan | iSCSI target |
+| Yellow | MinIO (S3) |
+| Grey | Everything else |
+
+Hover over the gauge to see a tooltip with per-process percentages.
+
+**MEM gauge** — shows total RAM usage with the same per-service breakdown.
+
 ---
 
 ## Physical Disk Monitoring
@@ -35,6 +54,7 @@ The **Disks** tab lists all non-system disks with health data:
 |---|---|
 | Vendor / Model / Serial | Drive identification |
 | Type | SSD / HDD / NVMe |
+| Speed | Interface speed (e.g. `6 Gb/s` for SATA, `10 Gb/s` for NVMe) |
 | Temperature | Current drive temperature |
 | SMART wearout % | Remaining life percentage |
 | In pool | Which pool(s) the disk belongs to |

@@ -10,6 +10,7 @@
 | Mirror | 2+ | Up to N-1 disks per mirror group |
 | RAIDZ1 | 3+ | 1 disk per RAIDZ group |
 | RAIDZ2 | 4+ | 2 disks per RAIDZ group |
+| RAIDZ3 | 5+ | 3 disks per RAIDZ group — maximum protection, 9+ disks recommended |
 
 ### Creating a pool
 
@@ -40,6 +41,24 @@ Click the **⚡ Cache Config → Disk Cache** button on the Pool tab:
 - **ZIL (SLOG)** — separate write intent log device; reduces write latency for synchronous workloads (databases, VMs)
 
 Add or remove cache/log devices without taking the pool offline.
+
+### Hot spare disks
+
+A hot spare sits idle in the pool. If a member disk fails, ZFS automatically begins resilvering onto the spare — keeping the pool protected without any manual intervention.
+
+**Adding a spare:**
+
+1. Go to **Pool** tab → **⚡ Cache Config → Disk Cache**
+2. Click **Add Spare**
+3. Select an available disk
+
+**Removing a spare:**
+
+Click the **⋮** menu next to the spare disk and select **Remove Spare**. This fails if the spare is currently resilvering a failed disk.
+
+> Only disks not already assigned to any pool are listed as candidates.
+
+---
 
 ### ARC Level 1 (memory cache)
 

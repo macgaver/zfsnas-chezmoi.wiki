@@ -38,6 +38,24 @@ Click **Configure** in the SMB Shares tab to open global Samba settings:
 | Server string | Description shown in network browsing |
 | Home dataset | Dataset to use for per-user home folders |
 
+### TCP throughput optimization
+
+In the **Configure** dialog, enable **TCP throughput socket options** to add the following to the Samba global section:
+
+```
+socket options = TCP_NODELAY IPTOS_THROUGHPUT SO_RCVBUF=131072 SO_SNDBUF=131072
+```
+
+| Option | Effect |
+|---|---|
+| `TCP_NODELAY` | Disables Nagle's algorithm — lower latency on small writes |
+| `IPTOS_THROUGHPUT` | Hints the OS to prioritise throughput over latency |
+| `SO_RCVBUF` / `SO_SNDBUF` | Raises kernel socket buffers to 128 KB — reduces CPU overhead on large transfers |
+
+Best suited for Gigabit+ networks with mostly large sequential file transfers. On slow links or with many small random writes, `TCP_NODELAY` can increase CPU load. A Samba restart is required for the new settings to apply to existing connections.
+
+---
+
 ### User home folders
 
 When **SMB Home Folder** is enabled on a user account, the portal creates a personal directory under the configured home dataset. Each user can only access their own home folder.

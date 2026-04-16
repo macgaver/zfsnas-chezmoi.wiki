@@ -51,6 +51,13 @@ ZFS NAS Portal is a self-hosted NAS management web application. It runs as a **s
 | 6.3.26 | InterLink push replication |
 | 6.4.3 | File Browser — browse, chown, and chmod files from dataset, SMB, and NFS share menus |
 | 6.4.4 | Standard user role with 11 granular permission flags |
+| 6.4.x | Hot spare disk support; RAIDZ-3; Dataset lock/unlock from 3-dot menu |
+| 6.4.x | Real-time CPU and Memory segmented gauges in the top bar |
+| 6.4.x | SSD/HDD interface speed column in the Disks tab |
+| 6.4.x | SMB TCP throughput socket options in global Samba config |
+| 6.4.x | Resizable Terminal and Activity panels; Release Notes viewer |
+| 6.4.x | 10 UI themes including Tron, Matrix, Dawn, Dusk, Ghost in the Shell |
+| 6.4.16 | Auto-update scheduler with configurable interval; server-side version check cache |
 
 ## Quick links
 
