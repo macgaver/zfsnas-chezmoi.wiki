@@ -8,7 +8,7 @@ In the Proxmox web UI, click **Create VM** and configure:
 
 | Setting | Recommended value |
 |---|---|
-| **OS** | Debian 13 (Bookworm) minimal ISO |
+| **OS** | Debian 13 minimal ISO |
 | **CPU** | At least 2 cores; use `host` CPU type for best ZFS performance |
 | **RAM** | 4 GB minimum; 8 GB+ recommended (ZFS uses available RAM for read cache) |
 | **System** | SeaBIOS or OVMF (UEFI) — both work |
@@ -160,15 +160,8 @@ https://<vm-ip>:8443
 
 ## Upgrading
 
-### In-portal binary update
+Upgrade from **Platform → ZNAS Instant Update** in the portal, or manually — see [Installation → Upgrading](Installation#upgrading) and [Platform & Updates](Platform-and-Updates).
 
-Go to **Settings → Binary Update**, click **Check for Updates**. If a newer release is available you can apply it in-place — the portal downloads the new binary and restarts the service.
+## Tip: ZNAS virtualization inside Proxmox
 
-### Manual upgrade
-
-```bash
-sudo systemctl stop zfsnas
-sudo curl -Lo /opt/zfsnas/zfsnas https://github.com/macgaver/zfsnas-chezmoi/releases/latest/download/zfsnas-chezmoi
-sudo chmod +x /opt/zfsnas/zfsnas
-sudo systemctl start zfsnas
-```
+If you plan to use [ZNAS virtualization](Virtualization-Overview) inside the Proxmox VM, enable **nested virtualization** on the Proxmox host and use CPU type `host` so `/dev/kvm` is available in the guest.

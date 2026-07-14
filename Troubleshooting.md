@@ -77,6 +77,12 @@ Common problems:
 | `zpool: command not found` | `sudo apt-get install zfsutils-linux` |
 | ZFS module not loaded | `sudo modprobe zfs` |
 
+### Pool is DEGRADED / SUSPENDED / reports device errors
+
+Use the **Pool Fixer Wizard** — it appears automatically in the [ZFS Pools](ZFS-Pools#pool-fixer-wizard) page header whenever a pool needs attention, explains what happened in plain language, and proposes the fix (clear errors, bring disks online, or guided disk replacement):
+
+![Pool Fixer Wizard](images/pool-fixer.png)
+
 ### Pool shows as UNAVAILABLE after reboot
 
 Encrypted pools need their keys loaded before they can mount. The portal does this automatically at startup — if it fails:
@@ -152,7 +158,7 @@ nmap -p 2049 <server-ip>
 
 ### Email
 
-1. Click **Test** in Settings → Alerts → Email
+1. Click **Test** in Settings → Notifications → Email
 2. Check the portal logs for SMTP errors: `sudo journalctl -u zfsnas | grep -i smtp`
 3. Common issues:
 
@@ -218,8 +224,8 @@ dmesg | grep -i hid
 
 ### ZFS read performance is poor
 
-- Check ARC hit rate: **Settings → ARC Level 1 (Memory)** shows the hit/miss ratio
-- If hit rate is low, consider adding an L2ARC device (fast SSD) — see [Storage Management](Storage-Management#cache-devices-l2arc--zil)
+- Check ARC hit rate: **ZFS Pools → Cache Config → ARC Level 1 (Memory)** shows the hit/miss ratio
+- If hit rate is low, consider adding an L2ARC device (fast SSD) — see [ZFS Pools](ZFS-Pools#cache-devices-slog-and-hot-spares)
 - Verify compression is enabled: `zfs get compression <dataset>`
 
 ### ZFS write performance is poor

@@ -161,7 +161,7 @@ ZNAS runs on **OpenZFS**, the open-source successor to the original Sun ZFS. Ope
 
 ## Related ZNAS Pages
 
-- [Storage Management](Storage-Management) — Create and manage pools, datasets, and snapshots inside ZNAS
+- [ZFS Pools](ZFS-Pools) and [Datasets & ZVols](Datasets-and-ZVols) — Create and manage pools, datasets, and snapshots inside ZNAS
 - [Encryption](Encryption) — ZFS native encryption setup and key management
 - [Capacity Trends](Capacity-Trends) — Historical usage charts per pool and dataset
-- [Replication](Replication) — ZFS send/receive replication jobs
+- [Snapshots & Protection](Snapshots-and-Protection) — Snapshots, schedules, and ZFS replication

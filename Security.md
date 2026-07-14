@@ -1,3 +1,5 @@
+![Settings — Security](images/settings-security.png)
+
 ## Sudo access model
 
 ZNAS requires `sudo` privileges because most ZFS, Samba, NFS, SMART, and system operations must run as root. Three configurations are supported:
@@ -27,23 +29,27 @@ sudo cp zfsnas /opt/zfsnas/
 
 Run `sudo visudo -f /etc/sudoers.d/zfsnas` and add the whitelist. The full whitelist is maintained in [SECURITY.md](https://github.com/macgaver/zfsnas-chezmoi/blob/main/SECURITY.md) in the repository.
 
-The whitelist is divided into named aliases:
+The whitelist is divided into named aliases. Aliases for optional features are only present while the feature is installed:
 
-| Alias | Commands | Introduced |
-|---|---|---|
-| `ZFSNAS_ZFS` | `zpool`/`zfs` — pool and dataset operations, snapshots, encryption keys, replication, delegation | v1.0.0+ |
-| `ZFSNAS_SMB` | Samba service control, user provisioning, `tee /etc/samba/smb.conf`, `smbstatus -S` | v1.0.0+ |
-| `ZFSNAS_NFS` | `exportfs -ra`, NFS service control, `tee /etc/exports` | v2.0.0+ |
-| `ZFSNAS_SMART` | `smartctl`, `nvme smart-log` — disk health data | v1.0.0+ |
-| `ZFSNAS_DISK` | `wipefs`, `sgdisk`, `dd`, `partprobe`, `udevadm settle`, `blkid` — disk wipe before pool creation | v1.0.0+ |
-| `ZFSNAS_ISCSI` | `targetcli`, iSCSI service control | v6.1.0+ |
-| `ZFSNAS_MINIO` | MinIO/mc binary download, system account setup, service control | v6.3.20+ |
-| `ZFSNAS_UPS` | NUT service control, config file writes, `nut-scanner`, NUT uninstall | v6.3.22+ |
-| `ZFSNAS_SCAN` | `du -b -d 6 *` — Folder TreeMap usage scan | v6.0.0+ |
-| `ZFSNAS_FILES` | `find`, `chown`, `chmod`, `mkdir -p`, `rmdir` — all scoped to ZFS mount paths (e.g. `/mnt/*`) | v6.4.3+ |
-| `ZFSNAS_SYSTEM` | `timedatectl`, `shutdown`, `modprobe zfs`, portal restart, ARC sysfs writes | v1.0.0+ |
-| `ZFSNAS_APT` | `apt-get update/install/upgrade/remove`, systemd service unit setup | v1.0.0+ |
-| `ZFSNAS_SECURITY` | `tee /etc/sudoers.d/zfsnas`, `cat /etc/sudoers.d/zfsnas` — Sudoers Hardening self-management | v6.3.31+ |
+| Alias | Commands |
+|---|---|
+| `ZFSNAS_ZFS` | `zpool`/`zfs` — pool and dataset operations, snapshots, encryption keys, replication, delegation |
+| `ZFSNAS_SMB` | Samba service control, user provisioning, `tee /etc/samba/smb.conf`, `smbstatus -S` |
+| `ZFSNAS_NFS` | `exportfs -ra`, NFS service control, `tee /etc/exports` |
+| `ZFSNAS_SMART` | `smartctl`, `nvme smart-log` — disk health data |
+| `ZFSNAS_DISK` | `wipefs`, `sgdisk`, `dd`, `partprobe`, `udevadm settle`, `blkid` — disk wipe before pool creation |
+| `ZFSNAS_ISCSI` | `targetcli`, iSCSI service control |
+| `ZFSNAS_MINIO` | MinIO/mc binary download, system account setup, service control |
+| `ZFSNAS_UPS` | NUT service control, config file writes, `nut-scanner`, NUT uninstall |
+| `ZFSNAS_SCAN` | `du -b -d 6 *` — Folder TreeMap usage scan |
+| `ZFSNAS_FILES` | `find`, `chown`, `chmod`, `mkdir -p`, `rmdir` — all scoped to ZFS mount paths (e.g. `/mnt/*`) |
+| `ZFSNAS_SYSTEM` | `timedatectl`, `shutdown`, `modprobe zfs`, portal restart, ARC sysfs writes |
+| `ZFSNAS_APT` | `apt-get update/install/upgrade/remove`, systemd service unit setup |
+| `ZFSNAS_SECURITY` | `tee /etc/sudoers.d/zfsnas`, `cat /etc/sudoers.d/zfsnas` — Sudoers Hardening self-management |
+| `ZFSNAS_SYNCOID` | `syncoid` — remote VM/LXC backups (optional feature) |
+| `ZFSNAS_RSYNC` | `rsync`, external storage mount/unmount under `/mnt/zfsnas-ext` (optional feature) |
+| `ZFSNAS_MERGERFS` | mergerfs mount/unmount, control-file tuning (optional feature) |
+| Virtualization aliases | Incus daemon and instance management (present only when virtualization is enabled) |
 
 ### Step 3 — Update the systemd service
 
@@ -99,6 +105,18 @@ sudo systemctl restart zfsnas
 | `standard` | Configurable subset of admin actions controlled by 11 individual permission flags |
 | `read-only` | View all data; no mutations; no terminal |
 | `smb-only` | Samba authentication only; cannot access the portal web UI |
+
+---
+
+## Two-Factor Authentication (TOTP)
+
+The portal supports time-based one-time passwords (TOTP / RFC 6238) for all accounts. The QR code is rendered locally — the TOTP secret never leaves your server.
+
+**Enable:** Profile (user menu) → **Two-Factor Authentication** → **Enable 2FA** → scan the QR code with any authenticator app (Google Authenticator, Authy, Bitwarden, …) → confirm with a 6-digit code.
+
+**Login flow:** after username/password, a second screen asks for the current 6-digit code (prompt expires after 5 minutes).
+
+**Disable:** from your own profile, or (admin) via **Settings → Users → ⋮ → Edit → Disable 2FA**.
 
 ---
 

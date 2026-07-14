@@ -2,13 +2,15 @@
 
 ZNAS integrates with **Network UPS Tools (NUT)** to monitor an attached UPS (Uninterruptible Power Supply) and automatically shut down the server when battery thresholds are reached.
 
-The UPS feature is optional. It is installed from the **Prerequisites** tab and does not affect the portal if not enabled.
+The UPS feature is optional. It is installed from **Requisites → Optional Features** and does not affect the portal if not enabled.
 
 ---
 
 ## Prerequisites
 
-Click **Enable UPS Feature** in the **Prerequisites** tab to install NUT. Once installed, the UPS battery widget appears in the portal's top bar.
+Click **Enable UPS Feature** in **Requisites → Optional Features** to install NUT (Network UPS Tools). Once installed, the UPS battery widget appears in the portal's top bar.
+
+![Requisites — Optional Features](images/requisites.png)
 
 ---
 

@@ -1,47 +1,41 @@
-## Overview
+The **Capacity Trend** page answers "how fast am I filling up, and where?" with long-term charts, a folder-size TreeMap, and a live Topology map of your whole storage/compute/network landscape.
 
-The Capacity Trend page provides long-term storage capacity charts for each pool and dataset. Unlike the 24-hour system dashboard, capacity data is stored for up to 5 years, allowing you to spot growth trends and plan storage upgrades.
+## Capacity Trending
 
-Access via the **Overview → Capacity Trend** sidebar item.
+![Capacity Trend](images/capacity.png)
 
----
+Unlike the 24-hour dashboard, capacity data is stored for up to **5 years**, letting you spot growth trends and plan upgrades.
 
-## Controls
+- **Pool/dataset selector** with quick "pool + all datasets" buttons
+- **Time range**: Day / Week / Month / Year / Since Data
+- **Stacked area chart** with a **dashed ceiling line** showing total usable capacity — when the stack approaches the line, it's time to expand
+- More than 6 datasets selected? The smallest are grouped into an **"Other"** curve to stay readable
 
-| Control | Description |
+| Pattern | Likely meaning |
 |---|---|
-| **Pool/dataset selector** | Dropdown to select which pools and datasets to show |
-| **Quick-select buttons** | "Pool + all datasets" buttons for fast multi-select |
-| **Time range** | Day / Week / Month / Year / Since Data |
+| Steady upward slope | Normal growth |
+| Sudden step up | Large import or snapshot accumulation |
+| Flat line | Dataset at its quota |
+| Downward step | Snapshots deleted or data removed |
 
----
+Data retention: 5-minute samples for a week, 30-minute for a month, daily for 5 years — self-capped around 10 MB on disk (`config/capacity.rrd.json`).
 
-## Reading the chart
+## Folders TreeMap
 
-- **Stacked area chart** — pools and datasets shown as colored stacked areas
-- **Dashed red ceiling line** — total usable capacity across selected pools (shows how close to full you are)
-- When more than 6 datasets are selected, the smallest ones are grouped into an **"Other"** curve to keep the chart readable
+The **Folders TreeMap** tab renders folder sizes as a treemap — the fastest way to see which directories consume your space. Scans can be run on demand or on a schedule per dataset.
 
-### Chart patterns to watch for
+## Topology
 
-| Pattern | What it might mean |
-|---|---|
-| Steady upward slope | Normal data growth |
-| Sudden step increase | Large file import, dataset creation, or snapshot accumulation |
-| Flat line | Dataset is at its quota limit |
-| Downward step | Snapshot deletion or data removed |
-| Ceiling line close to stacked area | Pool is near capacity — time to expand or add a pool |
+![Topology map](images/topology.png)
 
----
+The **Topology** tab draws a live map of everything the portal knows, on two switchable layers:
 
-## Data retention
+- **Storage & Compute Layer** — remotes ([InterLink](InterLink) peers), SMB/NFS shares, VMs & containers, datasets/ZVols, pools, and physical disks — connected by their real relationships, with live I/O rates on the links
+- **Networking Layer** — bridges, NICs, VLANs, and instance network attachments (see [Virtual Networking](Virtual-Networking))
 
-Capacity data is stored at three levels of detail:
+Features: zoom controls + fullscreen, draggable nodes with remembered positions, hover cards with live metrics and per-disk iostat, and click-through navigation to the underlying object. Active SMB/NFS client counts appear on share nodes.
 
-| Range | Resolution |
-|---|---|
-| Up to 1 week | 5-minute samples |
-| Up to 1 month | 30-minute samples |
-| Up to 5 years | Daily samples |
+## Related pages
 
-The data file (`config/capacity.rrd.json`) is self-capping — it never grows beyond approximately 10 MB even after 5 years of data for 10+ pools/datasets.
+- [Dashboard & Monitoring](Dashboard-and-Monitoring) — short-term performance charts
+- [Datasets & ZVols](Datasets-and-ZVols) — quotas and reservations to control growth

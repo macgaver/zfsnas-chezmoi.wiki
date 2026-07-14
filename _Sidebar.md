@@ -3,27 +3,35 @@
 **Getting Started**
 - [Installation](Installation)
 - [Installation — Proxmox VM](Installation-Proxmox-VM)
-- [Installation — Hardware Machine](Installation-Hardware)
 
 **Storage**
-- [Storage Management](Storage-Management)
-- [Encryption](Encryption)
-- [Capacity Trends](Capacity-Trends)
-- [Replication](Replication)
-
-**Sharing**
-- [File Sharing](File-Sharing)
+- [Dashboard & Monitoring](Dashboard-and-Monitoring)
+- [Physical Disks](Physical-Disks)
+- [ZFS Pools](ZFS-Pools)
+- [Datasets & ZVols](Datasets-and-ZVols)
+- [MergerFS](MergerFS)
+- [Snapshots & Protection](Snapshots-and-Protection)
+- [File Sharing — SMB](File-Sharing-SMB)
+- [File Sharing — NFS](File-Sharing-NFS)
+- [iSCSI](iSCSI)
 - [S3 Object Storage](S3-Object-Storage)
-
-**Monitoring**
-- [Monitoring and Alerts](Monitoring-and-Alerts)
+- [Capacity Trends](Capacity-Trends)
+- [Encryption](Encryption)
 - [UPS Management](UPS-Management)
+
+**Virtualization**
+- [Overview](Virtualization-Overview)
+- [VMs & Containers](VMs-and-Containers)
+- [Virtual Networking](Virtual-Networking)
+- [Datastores & VM Backups](Datastores-and-VM-Backups)
+- [InterLink](InterLink)
 
 **Administration**
 - [User Management](User-Management)
+- [Settings & Alerts](Settings-and-Alerts)
 - [Security](Security)
-- [Administration](Administration)
+- [Platform & Updates](Platform-and-Updates)
+- [Troubleshooting](Troubleshooting)
 
 **Reference**
 - [ZFS Basic](ZFS-Basic)
-- [Troubleshooting](Troubleshooting)

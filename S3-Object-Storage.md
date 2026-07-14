@@ -2,7 +2,7 @@
 
 ZNAS includes an optional S3-compatible object server backed by **MinIO**. When enabled, the portal manages the MinIO installation, configuration, IAM users, and buckets entirely from the web UI.
 
-The S3 Buckets nav item in the Sharing section is greyed out until MinIO is installed. Once enabled, the nav dot turns:
+The **S3 Buckets** nav item appears once MinIO is installed. The nav dot turns:
 - **Green** — service is active and buckets exist
 - **Red** — service is down but buckets exist
 
@@ -10,7 +10,9 @@ The S3 Buckets nav item in the Sharing section is greyed out until MinIO is inst
 
 ## Prerequisites
 
-The portal downloads and installs MinIO automatically when you click **Install** in the S3 configuration popup. No manual installation is needed.
+Install the feature from **Requisites → Optional Features → Enable S3 Object Server** — the portal downloads and installs MinIO automatically:
+
+![Requisites — Optional Features](images/requisites.png)
 
 ---
 
