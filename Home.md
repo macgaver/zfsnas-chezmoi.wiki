@@ -9,18 +9,23 @@ ZNAS is a self-hosted NAS management web application. It runs as a **single bina
 - **Zero runtime dependencies** — one binary, cold start under one second
 - **No database** — config lives in plain JSON files; back up with `cp`
 - **HTTPS on first launch** — self-signed TLS certificate generated automatically
-- **Guided setup wizard** — installs prerequisites, creates the systemd service, detects pools, and sets up the admin account in under five minutes
+- **Guided setup** — create your admin account in the browser; the portal then points you to anything missing and imports or creates your pools
 - **Optional virtualization** — run VMs and containers (Incus) next to your storage, managed from the same portal
+- **USB appliance** — or skip the OS install entirely: boot a ready-made, immutable NAS from a USB stick, with one-click signed upgrades
 
-## Install in one command
+## Two ways to run ZNAS
 
-The recommended way to install ZNAS on Debian 13+ / Ubuntu 26.04+:
+**USB appliance: the easiest and most secure.** [Download the latest image](https://github.com/macgaver/znas-usb-appliance/releases/latest), flash it to a USB stick (8 GB minimum, 32 GB or more on USB 3 or faster recommended), boot your NAS from it, and open the address shown on screen. See [USB Appliance](USB-Appliance).
+
+**On your own Debian 13+ / Ubuntu 26.04+ server**, in one command:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/macgaver/zfsnas-chezmoi/main/zfsnas-quickinstall-for-debian.sh)
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/macgaver/zfsnas-chezmoi/main/zfsnas-quickinstall-for-debian.sh)"
 ```
 
-Then open `https://<your-server-ip>:8443/setup` and follow the wizard. Full details in [Installation](Installation).
+> Already root? Drop `sudo`. Avoid `sudo bash <(curl …)`: under sudo it fails with `/dev/fd/63: No such file or directory`.
+
+Then open `https://<your-server-ip>:8443/setup` and create your admin account. Full details in [Installation](Installation).
 
 ## Documentation
 
@@ -30,6 +35,7 @@ Then open `https://<your-server-ip>:8443/setup` and follow the wizard. Full deta
 |---|---|
 | [Installation](Installation) | One-line installer, manual options, first-run wizard, upgrading |
 | [Installation — Proxmox VM](Installation-Proxmox-VM) | Running ZNAS inside a Proxmox VM with disk passthrough |
+| [USB Appliance](USB-Appliance) | Bootable USB image — flash it, boot it: an immutable NAS with every feature included and one-click upgrades |
 
 ### Storage — the NAS core
 
@@ -44,7 +50,7 @@ Then open `https://<your-server-ip>:8443/setup` and follow the wizard. Full deta
 | [File Sharing — SMB](File-Sharing-SMB) | Samba shares for Windows/macOS/Linux clients |
 | [File Sharing — NFS](File-Sharing-NFS) | NFS exports for Unix clients |
 | [iSCSI](iSCSI) | Block-level targets backed by ZVols |
-| [S3 Object Storage](S3-Object-Storage) | Optional MinIO S3-compatible object server |
+| [S3 Object Storage](S3-Object-Storage) | MinIO S3-compatible object server (existing installs; alternatives under evaluation) |
 | [Capacity Trends](Capacity-Trends) | Long-term capacity charts, Folders TreeMap, live Topology map |
 | [Encryption](Encryption) | ZFS native AES-256-GCM encryption and key management |
 | [UPS Management](UPS-Management) | NUT integration, battery widget, shutdown policy |
@@ -66,7 +72,7 @@ Then open `https://<your-server-ip>:8443/setup` and follow the wizard. Full deta
 | [User Management](User-Management) | Roles, granular permissions, sessions, API keys |
 | [Settings & Alerts](Settings-and-Alerts) | Portal settings, notification targets, certificates |
 | [Security](Security) | Sudo hardening, TLS, authentication model, 2FA |
-| [Platform & Updates](Platform-and-Updates) | Binary self-update, OS updates, web terminal |
+| [Platform & Updates](Platform-and-Updates) | Portal self-update, OS updates, appliance upgrades, web terminal, Requisites |
 | [Troubleshooting](Troubleshooting) | Common issues and their solutions |
 
 ### Reference
@@ -78,5 +84,6 @@ Then open `https://<your-server-ip>:8443/setup` and follow the wizard. Full deta
 ## Quick links
 
 - **GitHub repository:** https://github.com/macgaver/zfsnas-chezmoi
+- **USB appliance images:** https://github.com/macgaver/znas-usb-appliance/releases
 - **Default portal URL:** `https://<server-ip>:8443`
 - **License:** GPLv3

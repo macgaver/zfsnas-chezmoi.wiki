@@ -1,3 +1,5 @@
+> **We are evaluating alternatives to MinIO.** MinIO has been steadily less cooperative with the open-source community: its open-source server and client are now archived and their binaries are no longer published. Existing S3 installations keep working as described on this page, but **the S3 server can no longer be installed on a new system**, so its row in **Requisites → Optional Features** only appears where MinIO is already installed. We are assessing S3-compatible replacements and will document the chosen one here.
+
 ## Overview
 
 ZNAS includes an optional S3-compatible object server backed by **MinIO**. When enabled, the portal manages the MinIO installation, configuration, IAM users, and buckets entirely from the web UI.
@@ -10,19 +12,15 @@ The **S3 Buckets** nav item appears once MinIO is installed. The nav dot turns:
 
 ## Prerequisites
 
-Install the feature from **Requisites → Optional Features → Enable S3 Object Server** — the portal downloads and installs MinIO automatically:
-
-![Requisites — Optional Features](images/requisites.png)
+MinIO must already be installed (see the note above). On such a system the feature shows as installed in **Requisites → Optional Features**, and the **S3 Buckets** page is available. The [USB Appliance](USB-Appliance) image ships with MinIO included.
 
 ---
 
 ## Setup
 
-### Step 1 — Install MinIO
+### Step 1 — Open the S3 Buckets page
 
-1. Go to **Sharing → S3 Buckets**
-2. Click **Configure**
-3. Click **Install MinIO**
+Go to **Sharing → S3 Buckets** and click **Configure**.
 
 ### Step 2 — Configure
 
@@ -81,7 +79,7 @@ When creating a bucket, you can configure:
 
 Use the **Start**, **Stop**, and **Restart** buttons in the S3 Buckets tab to control the MinIO service.
 
-To remove MinIO entirely, click **Uninstall** in the Configure popup. This stops the service and removes the binaries and configuration.
+To remove MinIO entirely, click **Uninstall** in the Configure popup. This stops the service and removes the binaries and configuration. **This cannot be undone:** since MinIO no longer publishes its binaries, the S3 server cannot be installed again afterwards.
 
 If you want to hide the S3 nav item without uninstalling, use the **Hide nav item** toggle in the Configure popup.
 

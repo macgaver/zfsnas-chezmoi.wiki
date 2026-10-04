@@ -2,7 +2,7 @@ The **Networking** area manages the bridges your instances attach to, plus physi
 
 ![Network Bridges](images/virt-networks.png)
 
-The page lists **managed bridges** (name, type, IPv4/IPv6, attached-VM count) and, below, the host's **physical interfaces**. In the **Networking** sidebar mode, every bridge gets its own detail page with tabs for settings, attached instances, VLANs, and a per-bridge topology view.
+The page lists **bridges** and, below, the other networks and the host's **physical interfaces**. The **Physical NIC** column shows which port each bridge or NAT network uses, next to its negotiated **link speed**. In the **Networking** sidebar mode, every bridge gets its own detail page with tabs for settings, attached instances, VLANs, and a per-bridge topology view.
 
 ## Creating a bridge
 
@@ -13,6 +13,19 @@ Click **+ Create Bridge**:
 - **VLANs** — create VLAN interfaces on top of physical NICs and bridge onto them
 
 The bridge editor shows **all** current settings when editing, so nothing is silently reset.
+
+## Host bridges (static IP / DHCP)
+
+Bridges defined by the host itself (for example `vmbr0` on the [USB Appliance](USB-Appliance), or ones you created in `/etc/network/interfaces`) have a **⋮** menu with:
+
+- **Edit IP settings…**: switch between DHCP and a static address, gateway and DNS. Set the address on the bridge, not on the port inside it.
+- **Apply now**: brings the bridge down and up so the change takes effect without a reboot. If you are connected through it, reopen the portal on the new address.
+
+Give only one interface a gateway; the portal warns you if you set a second one.
+
+## NAT networks
+
+When virtualization is enabled, the portal creates one NAT network per connected port (`host-nat`, `host-nat2`, …) for guests that should sit behind NAT instead of on your LAN. The Physical NIC column shows the port each one leaves by.
 
 ## Instance attachment
 

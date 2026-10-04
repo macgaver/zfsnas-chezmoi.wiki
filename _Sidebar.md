@@ -3,6 +3,7 @@
 **Getting Started**
 - [Installation](Installation)
 - [Installation — Proxmox VM](Installation-Proxmox-VM)
+- [USB Appliance](USB-Appliance)
 
 **Storage**
 - [Dashboard & Monitoring](Dashboard-and-Monitoring)

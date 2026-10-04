@@ -109,8 +109,10 @@ sudo reboot
 After the reboot, run the quick installer:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/macgaver/zfsnas-chezmoi/main/zfsnas-quickinstall-for-debian.sh)
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/macgaver/zfsnas-chezmoi/main/zfsnas-quickinstall-for-debian.sh)"
 ```
+
+> Already root? Drop `sudo`. Avoid `sudo bash <(curl …)`: under sudo it fails with `/dev/fd/63: No such file or directory`.
 
 The installer will:
 
@@ -129,38 +131,19 @@ https://<vm-ip>:8443/setup
 
 ---
 
-## First-run setup wizard
+## First-run setup
 
-The wizard walks you through four steps:
+1. **Create the admin account** at `https://<vm-ip>:8443/setup`. Leave **Allow this account to log in over SSH** unticked unless you want a matching Linux account with `sudo` (an existing Linux account with that name is never changed).
+2. **Sign in.** **Requisites** shows any missing package and the systemd service status.
+3. **ZFS Pools**: import an existing pool with one click, or create one (Stripe / Mirror / RAIDZ1 / RAIDZ2) from the data disks you passed through in Step 2.
 
-### Step 1 — Prerequisites
-
-Checks for required packages. Missing packages can be installed directly from the browser.
-
-### Step 2 — Systemd service
-
-Registers `zfsnas.service` so the portal starts automatically at boot.
-
-### Step 3 — ZFS pool
-
-- **Detect existing pools** — scans for importable pools and lets you import one with a single click
-- **Create a new pool** — choose a VDEV type (Stripe / Mirror / RAIDZ1 / RAIDZ2), select the data disks you attached in Step 2, and optionally configure compression and dedup
-
-### Step 4 — Admin account
-
-Create the first administrator account. Choose a strong password — this account has full control over the system.
-
-After setup the portal is available at:
-
-```
-https://<vm-ip>:8443
-```
+After setup the portal is available at `https://<vm-ip>:8443`.
 
 ---
 
 ## Upgrading
 
-Upgrade from **Platform → ZNAS Instant Update** in the portal, or manually — see [Installation → Upgrading](Installation#upgrading) and [Platform & Updates](Platform-and-Updates).
+Upgrade from **Platform → ZFSNAS Instant Update** in the portal, or manually — see [Installation → Upgrading](Installation#upgrading) and [Platform & Updates](Platform-and-Updates).
 
 ## Tip: ZNAS virtualization inside Proxmox
 

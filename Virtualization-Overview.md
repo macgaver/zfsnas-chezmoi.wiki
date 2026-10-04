@@ -17,7 +17,7 @@ ZNAS can run **virtual machines and Linux containers next to your storage**, man
 
 ## Enabling virtualization
 
-Virtualization is optional and off by default.
+Virtualization is optional and off by default. On the [USB Appliance](USB-Appliance) it is already installed and enabled.
 
 1. Go to **Settings → Virtualization**:
 

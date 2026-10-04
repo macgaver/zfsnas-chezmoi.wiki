@@ -190,6 +190,8 @@ nmap -p 2049 <server-ip>
 
 ## MinIO (S3) issues
 
+> The S3 server can no longer be installed on new systems (MinIO stopped publishing its open-source binaries); alternatives are under evaluation. See [S3 Object Storage](S3-Object-Storage).
+
 | Problem | Fix |
 |---|---|
 | Service fails to start | Check `/var/log/syslog`; verify the dataset is mounted and has enough free space |
@@ -246,6 +248,12 @@ dmesg | grep -i hid
 | ZFS events | `zpool events` | Pool and disk events from the kernel |
 | MinIO log | `journalctl -u minio` | S3 server events |
 | NUT log | `journalctl -u nut-server` | UPS daemon events |
+
+---
+
+## USB appliance
+
+Boot, persistence, upgrade and serial-console issues specific to the appliance are covered in [USB Appliance → Troubleshooting](USB-Appliance#troubleshooting).
 
 ---
 

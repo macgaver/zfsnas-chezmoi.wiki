@@ -6,7 +6,7 @@ SMB shares give Windows, macOS, and Linux clients access to your datasets over t
 
 ![New SMB Share](images/smb-create.png)
 
-Click **+ SMB Share** and fill in:
+Click **+ New Share** and fill in:
 
 | Field | Description |
 |---|---|

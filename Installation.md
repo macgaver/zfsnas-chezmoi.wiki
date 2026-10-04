@@ -3,10 +3,10 @@
 The fastest and best way to install ZNAS. One command installs ZFS (if needed), creates a dedicated `zfsnas` service account, downloads the latest binary, and registers a systemd service:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/macgaver/zfsnas-chezmoi/main/zfsnas-quickinstall-for-debian.sh)
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/macgaver/zfsnas-chezmoi/main/zfsnas-quickinstall-for-debian.sh)"
 ```
 
-> Run as root or with `sudo`. Supports Debian 13+ and Ubuntu 26.04+.
+> Supports Debian 13+ and Ubuntu 26.04+. Already root? Drop `sudo`. Avoid `sudo bash <(curl …)`: under sudo it fails with `/dev/fd/63: No such file or directory`.
 
 The installer will:
 
@@ -23,7 +23,9 @@ When it finishes, open the setup wizard:
 https://<your-server-ip>:8443/setup
 ```
 
-Installing into a **Proxmox VM** with disk passthrough? See [Installation — Proxmox VM](Installation-Proxmox-VM) first, then come back to the wizard below.
+Installing into a **Proxmox VM** with disk passthrough? See [Installation — Proxmox VM](Installation-Proxmox-VM) first, then come back to the setup steps below.
+
+Want a dedicated NAS without installing an OS at all? The [USB Appliance](USB-Appliance) boots a ready-made, immutable ZNAS from a USB stick.
 
 ---
 
@@ -47,22 +49,21 @@ Required system packages are detected and installed automatically by the **Requi
 | `nvme-cli` | NVMe wearout and temperature |
 | `util-linux` | Disk listing |
 
-Optional features (iSCSI, S3, UPS, disk power management, remote VM backups, MergerFS, virtualization) are installed on demand from **Requisites → Optional Features**:
+Optional features (iSCSI, UPS, disk power management, remote VM backups, MergerFS, virtualization) are installed on demand from **Requisites → Optional Features**. The S3 server can no longer be installed on new systems; see [S3 Object Storage](S3-Object-Storage).
 
 ![Requisites — Optional Features](images/requisites.png)
 
 ---
 
-## First-run setup wizard
+## First-run setup
 
-When no admin account exists, the portal redirects all requests to `/setup`. The wizard walks you through four steps:
+When no admin account exists, the portal sends every visitor to `/setup` (`/setup/` works too):
 
-1. **Prerequisites** — checks for required packages; missing ones can be installed directly from the browser
-2. **Systemd service** — registers `zfsnas.service` so the portal starts at boot
-3. **ZFS pool** — detect & import an existing pool with one click, or create a new one (choose VDEV type, member disks, compression, ashift)
-4. **Admin account** — create the first administrator; choose a strong password
+1. **Create the admin account**: username, email and a strong password.
+2. **Allow this account to log in over SSH** (optional; pre-ticked only on the [USB Appliance](USB-Appliance)): creates a matching Linux account with the same password and `sudo` rights (it asks for that password). If a Linux account with that name already exists and ZNAS did not create it, ZNAS leaves it untouched.
+3. **Sign in.** The **Requisites** page lists any missing system package and offers to register the `zfsnas` systemd service if the installer didn't. **ZFS Pools** lets you import existing pools with one click or create new ones (VDEV type, disks, compression, ashift).
 
-After setup, the portal is available at `https://<your-server-ip>:8443`:
+The login screen:
 
 ![Login screen](images/login.png)
 
@@ -88,12 +89,15 @@ go build -o zfsnas .
 ./zfsnas
 ```
 
-### CLI flags
+### Command-line options
 
-| Flag | Default | Description |
+| Option | Default | Description |
 |---|---|---|
 | `--config <path>` | `./config` | Directory for all config JSON files and certificates |
-| `--debug` | off | Verbose request/response logging |
+| `--set-https-port <n>` | — | Save a new HTTPS port to the config and use it from this run |
+| `--debug` | off | Verbose logging |
+| `--dev` | off | Serve the web UI from disk instead of the binary (development) |
+| `--version` | — | Print the version and exit |
 
 ---
 
@@ -150,7 +154,7 @@ sudo journalctl -u zfsnas -f
 
 ### In-portal (recommended)
 
-Go to **Platform → ZNAS Instant Update** and click **Check for Releases**. If a newer release is available you can apply it in place — the portal downloads the new binary, replaces itself, and restarts the service. See [Platform & Updates](Platform-and-Updates).
+Go to **Platform → ZFSNAS Instant Update** and click **Check for Releases**. If a newer release is available you can apply it in place — the portal downloads the new binary, replaces itself, and restarts the service. See [Platform & Updates](Platform-and-Updates).
 
 ### Manual
 

@@ -8,7 +8,9 @@ The **Settings** page groups portal configuration into tabs: **General**, **User
 |---|---|
 | **Port** | HTTPS port (default 8443); requires a portal restart |
 | **Storage unit** | `GB` (SI, base 1000) or `GiB` (binary, base 1024) |
-| **Timezone** | System timezone |
+| **Server Timezone** | System timezone |
+| **Server Name** | The machine's hostname (also updates `/etc/hosts`). On hardened sudoers, re-apply the hardening once after upgrading so the portal is allowed to write the new name |
+| **SSH access** | *USB appliance only:* set the root password and/or an authorized public key; root SSH is locked until you do |
 | **InterLink** | Accept incoming connections / manage peers — see [InterLink](InterLink) |
 | **Key Management** | ZFS encryption keys — see [Encryption](Encryption) |
 | **Certificates** | TLS certificate management (below) |
@@ -55,7 +57,7 @@ To use Let's Encrypt: copy `fullchain.pem`/`privkey.pem` into `config/certs/`, t
 
 ## Power menu
 
-From the user avatar (top right): **Restart Portal**, **Reboot System**, **Shutdown System** — admin-only, audit-logged.
+The **Power** button on the **Platform** page offers **Restart Portal**, **Reboot Server** and **Shutdown** — admin-only, audit-logged. On the [USB Appliance](USB-Appliance), reboot and shutdown are refused while an appliance image is being written.
 
 ## Audit log
 

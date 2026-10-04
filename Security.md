@@ -10,7 +10,7 @@ ZNAS requires `sudo` privileges because most ZFS, Samba, NFS, SMART, and system 
 | **NOPASSWD: ALL** | Blanket root delegation | Acceptable for home/lab use |
 | **Hardened sudoers** | Whitelist of specific commands only | Yes — for any production deployment |
 
-The **Prerequisites** tab shows which mode is currently active.
+The **Requisites → Hardening** tab shows which mode is currently active. The [USB Appliance](USB-Appliance) runs the portal as root on a read-only OS.
 
 ---
 
@@ -43,7 +43,7 @@ The whitelist is divided into named aliases. Aliases for optional features are o
 | `ZFSNAS_UPS` | NUT service control, config file writes, `nut-scanner`, NUT uninstall |
 | `ZFSNAS_SCAN` | `du -b -d 6 *` — Folder TreeMap usage scan |
 | `ZFSNAS_FILES` | `find`, `chown`, `chmod`, `mkdir -p`, `rmdir` — all scoped to ZFS mount paths (e.g. `/mnt/*`) |
-| `ZFSNAS_SYSTEM` | `timedatectl`, `shutdown`, `modprobe zfs`, portal restart, ARC sysfs writes |
+| `ZFSNAS_SYSTEM` | `timedatectl`, `shutdown`, `modprobe zfs`, portal restart, ARC sysfs writes, server name (`tee /etc/hostname`, `tee /etc/hosts`, `hostname -F`) |
 | `ZFSNAS_APT` | `apt-get update/install/upgrade/remove`, systemd service unit setup |
 | `ZFSNAS_SECURITY` | `tee /etc/sudoers.d/zfsnas`, `cat /etc/sudoers.d/zfsnas` — Sudoers Hardening self-management |
 | `ZFSNAS_SYNCOID` | `syncoid` — remote VM/LXC backups (optional feature) |
@@ -64,11 +64,27 @@ ExecStart=/opt/zfsnas/zfsnas
 
 ## Sudoers Hardening (in-portal management)
 
-Once the hardened sudoers entry is in place, the portal can manage its own sudoers file from the **Prerequisites** tab:
+Once the hardened sudoers entry is in place, the portal can manage its own sudoers file from **Requisites → Hardening**:
 
 - **Review** — shows a diff between the installed sudoers file and what the current version of the portal requires. New commands added in a portal update are highlighted.
 - **Apply** — writes the updated sudoers file. You can approve or suppress individual changes.
-- **Convert to sudo-all** — replaces the hardened entry with a simple `NOPASSWD: ALL` for troubleshooting.
+- **Convert to sudo all** — replaces the hardened entry with a simple `NOPASSWD: ALL` for troubleshooting.
+
+---
+
+## Linux accounts
+
+The portal creates Linux accounts for its users (for SMB, and for SSH when **Allow SSH login** is on). It only ever changes or deletes accounts **it created itself**, marked *ZNAS portal user*: an existing account with the same name, such as your own login, keeps its password, shell and sudo rights, and system accounts, `root` and the portal's service account are never touched. Admins with SSH login get `sudo` with their own password; no account is ever given passwordless sudo. See [User Management](User-Management#ssh-login-and-sudo).
+
+---
+
+## USB appliance
+
+The [USB Appliance](USB-Appliance) adds its own protections:
+
+- **Read-only OS**: the system image cannot be modified; everything returns to its shipped state at reboot, except the settings kept on the settings partition.
+- **Locked by default**: `root` has no password and SSH accepts no login until you set a root password or key in **Settings → SSH access**, or create an admin with SSH login.
+- **Signed upgrades**: appliance images, like portal updates, are only installed after their signature is verified against the key built into the portal.
 
 ---
 

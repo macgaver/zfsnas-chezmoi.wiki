@@ -6,7 +6,7 @@ NFS exports let Linux and macOS clients mount datasets directly over the network
 
 ![New NFS Export](images/nfs-create.png)
 
-Click **+ NFS Share** and set:
+Click **+ New Share** and set:
 
 | Field | Description |
 |---|---|
