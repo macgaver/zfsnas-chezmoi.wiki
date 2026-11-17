@@ -27,9 +27,13 @@
 - [Datastores & VM Backups](Datastores-and-VM-Backups)
 - [InterLink](InterLink)
 
+**Networking**
+- [Firewall & Router](Firewall)
+
 **Administration**
 - [User Management](User-Management)
 - [Settings & Alerts](Settings-and-Alerts)
+- [Backup & Migration](Backup-and-Migration)
 - [Security](Security)
 - [Platform & Updates](Platform-and-Updates)
 - [Troubleshooting](Troubleshooting)

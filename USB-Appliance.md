@@ -1,12 +1,14 @@
 The **ZNAS USB Appliance** turns any x86-64 machine into a dedicated ZFS NAS without installing an operating system: flash the image to a USB stick, boot from it, and open the portal. It is the easiest and most secure way to run ZNAS.
 
+Once it runs, you can keep it on the stick or **move it to an internal disk** (SSD or NVMe) from the portal in a few clicks: no OS installer, no command line. See [Moving to an internal disk](#moving-to-an-internal-disk).
+
 ![USB Appliance Upgrades card](images/appliance-upgrades.png)
 
 ## What it is
 
 - **Immutable OS.** A minimal Ubuntu 26.04 LTS runs **read-only**, loaded into RAM from a compressed image, so the system cannot drift or be tampered with. Reboot and it is exactly as shipped.
 - **Your settings live apart from the OS**, on their own partition of the stick, and survive every upgrade.
-- **Everything included.** Every feature is pre-installed in the image: virtualization (VMs, containers, Compose), iSCSI, UPS, disk power management, MergerFS, remote VM backups. Nothing is downloaded at setup time; you only configure what you use.
+- **Everything included.** Every feature is pre-installed in the image: virtualization (VMs, containers, Compose), the [Firewall & router](Firewall), iSCSI, UPS, disk power management, MergerFS, S3 object storage, remote VM backups. Nothing is downloaded at setup time; you only configure what you use.
 - **One-click platform upgrades.** New images are signed, then downloaded, verified and written by the portal itself (see [Upgrading](#upgrading)).
 - **No OS disk needed.** All your drives stay free for your pools.
 
@@ -23,7 +25,7 @@ It is a different install path from the one-command installer in [Installation](
 | **RAM** | 4 GB | More with ZFS (the ARC uses free RAM) and with virtualization |
 | **Firmware** | UEFI or legacy BIOS | UEFI with **Secure Boot** works as is (signed Canonical boot chain), no need to disable it |
 
-The stick must stay plugged in while the NAS runs: it holds your settings.
+The stick must stay plugged in while the NAS runs: it holds your settings. To free the USB port, [move ZNAS to an internal disk](#moving-to-an-internal-disk) of 32 GB or more.
 
 ---
 
@@ -69,11 +71,14 @@ sudo dd if=znas-usb-appliance-v26-04-1-3.iso of=/dev/sdX bs=4M conv=fsync status
    | **ZNAS System (USB appliance) – load OS to RAM** *(default)* | Normal use. The OS is copied into RAM, so it runs at RAM speed and the stick is free to be upgraded in place. Keep the stick plugged in. |
    | **ZNAS System (USB appliance) – run from stick** | Machines short on RAM. The OS is read from the stick; in-place upgrades are not possible in this mode (flash a new image from another PC instead). |
    | **ZNAS System (safe graphics)** | Hardware where the normal boot shows no picture. |
+   | **ZNAS System - load OS to RAM, Realtek vendor NIC driver** | Older PCs whose Realtek network card (RTL8111/8168, RTL8125) drops its link or gets no connection with the standard driver. Needs Secure Boot off. To keep it on every boot, create `/persist/.zfsnas-persist/realtek-vendor` and reboot. |
 
 2. On the first boot the appliance creates its **settings partition** (`ZFSNAS-PERSIST`) in the free space of the stick.
 3. The console shows the portal address, for example `https://192.168.1.50:8443/setup`. Open it from another computer.
 4. Create your **admin account**. On the appliance, **Allow this account to log in over SSH** is ticked by default: it creates a matching Linux account with the same password and `sudo` rights (it asks for that password).
 5. Sign in, then import your existing ZFS pools or create new ones from **ZFS Pools**.
+
+Moving from an installed ZNAS server? Instead of step 4, click **Restore from a ZNAS backup** on the setup page: your users, shares, settings, pools and VMs come back as they were. See [Backup & Migration](Backup-and-Migration).
 
 **Root SSH** stays locked until you set a root password or key in **Settings → SSH access**.
 
@@ -124,6 +129,48 @@ The OS image is read-only, but everything you configure through the portal is sa
 Logs and temporary files deliberately stay in RAM, which keeps write wear off the stick.
 
 > Changes made by hand over SSH to system files (for example editing `/etc` directly) do **not** persist. Make changes through the portal.
+
+---
+
+## Moving to an internal disk
+
+Run the appliance from an internal SSD or NVMe drive instead of the USB stick, from the web interface. Nothing changes in how it works: the same signed image is written to the disk, ZNAS still runs from memory, your settings live on their own partition, and upgrades still come as signed images, now written to the internal disk.
+
+It is a good fit for machines with a spare internal drive: it boots faster, frees the USB port and avoids a USB stick wearing out.
+
+### What you need
+
+- A disk of **32 GB or more** that you can erase. The wizard does not offer the disk ZNAS runs from, disks in a ZFS pool, mounted, or in a RAID or LVM volume, or another ZNAS stick.
+- **UEFI** firmware for an NVMe drive (machines in legacy BIOS mode usually can't start from NVMe). Disks that only support 4K sectors can't be used.
+- To be logged in to **this server directly**: the move erases a disk, so it can't be started through [InterLink](InterLink).
+
+### How it works
+
+1. Go to **Platform**. The **Where ZNAS runs** card shows the medium ZNAS started from. Click **Move to an internal disk…**.
+
+   ![Move ZNAS to an internal disk](images/appliance-move-wizard.png)
+
+2. The first step shows the layout of the disk: **ZNAS OS** (0–8 GB), **Settings** (8–16 GB) and, if you want, a ZFS pool **zpool-1** on the rest of the disk. **Export a backup now** saves your settings before you go on (see [Backup & Migration](Backup-and-Migration)).
+3. **Pick the disk.** Each disk shows its size, model and what is on it now; disks that can't be used say why.
+4. Choose whether to **create a ZFS pool on the rest of the disk** (from 16 GB to the end), and its name. Without a pool, the settings partition takes the whole rest of the disk.
+5. **Confirm** with your password (and your 2FA code if you use one).
+
+ZNAS then copies the system to the disk, copies your settings, and creates the pool. Running VMs and containers are stopped during the copy, and the portal restarts. The card follows each step and has the log.
+
+6. When the card says **ZNAS is on ‹disk›. Remove the USB stick, then restart**, do so. The machine now starts from the internal disk.
+
+Settings changed between the move and the restart are not kept: they were copied when the move ran.
+
+> ZNAS and the new pool share one disk: if that disk fails, both are lost. Your settings can come back from a backup file; the data on the pool can't. Keep important data on a redundant pool.
+
+### After the move
+
+![Where ZNAS runs](images/appliance-where.png)
+
+- **Where ZNAS runs** shows the internal disk, its model and size, and the pool on it.
+- If the old stick is still plugged in, the card says so: ZNAS doesn't use it any more and you can remove it. The stick is marked as retired, so booting it by mistake shows a message instead of an old copy of your settings.
+- If the firmware still starts from another ZNAS disk first, the card warns you to fix the boot order.
+- **Upgrades** from **Platform → USB Appliance Upgrades** now write the new image to the internal disk, keeping your settings and the pool.
 
 ---
 
@@ -208,9 +255,3 @@ zfsnas-persist: persistence active (adopted) on /dev/sda4
 ## Building your own image
 
 The build scripts are in the repository's [`usbimage/`](https://github.com/macgaver/zfsnas-chezmoi/tree/main/usbimage) folder, with a step-by-step [HOW-TO-BUILD-ISO.md](https://github.com/macgaver/zfsnas-chezmoi/blob/main/usbimage/HOW-TO-BUILD-ISO.md). Appliances only install upgrades signed with the project's key, so a self-built image is for flashing directly.
-
----
-
-## Coming next
-
-A future release adds the option to **move your settings from the USB stick to an internal disk**, directly from the portal. It will become the recommended setup: the stick is then only needed to boot.

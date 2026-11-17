@@ -11,11 +11,12 @@ ZNAS is a self-hosted NAS management web application. It runs as a **single bina
 - **HTTPS on first launch** — self-signed TLS certificate generated automatically
 - **Guided setup** — create your admin account in the browser; the portal then points you to anything missing and imports or creates your pools
 - **Optional virtualization** — run VMs and containers (Incus) next to your storage, managed from the same portal
-- **USB appliance** — or skip the OS install entirely: boot a ready-made, immutable NAS from a USB stick, with one-click signed upgrades
+- **Optional firewall & router** — replace your router VM: interfaces and VLANs, rules by country, NAT, gateway failover, DHCP/DNS with ad blocking, WireGuard, intrusion detection, and a live map of who talks to whom
+- **USB appliance** — or skip the OS install entirely: boot a ready-made, immutable NAS from a USB stick, move it to an internal disk from the portal if you like, with one-click signed upgrades
 
 ## Two ways to run ZNAS
 
-**USB appliance: the easiest and most secure.** [Download the latest image](https://github.com/macgaver/znas-usb-appliance/releases/latest), flash it to a USB stick (8 GB minimum, 32 GB or more on USB 3 or faster recommended), boot your NAS from it, and open the address shown on screen. See [USB Appliance](USB-Appliance).
+**USB appliance: the easiest and most secure.** [Download the latest image](https://github.com/macgaver/znas-usb-appliance/releases/latest), flash it to a USB stick (8 GB minimum, 32 GB or more on USB 3 or faster recommended), boot your NAS from it, and open the address shown on screen. See [USB Appliance](USB-Appliance). Then keep it on the stick, or **install it on an internal disk** (32 GB or more) from the web interface: **Platform → Where ZNAS runs → Move to an internal disk…** ([details](USB-Appliance#moving-to-an-internal-disk)).
 
 **On your own Debian 13+ / Ubuntu 26.04+ server**, in one command:
 
@@ -35,7 +36,7 @@ Then open `https://<your-server-ip>:8443/setup` and create your admin account. F
 |---|---|
 | [Installation](Installation) | One-line installer, manual options, first-run wizard, upgrading |
 | [Installation — Proxmox VM](Installation-Proxmox-VM) | Running ZNAS inside a Proxmox VM with disk passthrough |
-| [USB Appliance](USB-Appliance) | Bootable USB image — flash it, boot it: an immutable NAS with every feature included and one-click upgrades |
+| [USB Appliance](USB-Appliance) | Bootable USB image — flash it, boot it: an immutable NAS with every feature included and one-click upgrades; move it to an internal disk from the portal |
 
 ### Storage — the NAS core
 
@@ -65,12 +66,19 @@ Then open `https://<your-server-ip>:8443/setup` and create your admin account. F
 | [Datastores & VM Backups](Datastores-and-VM-Backups) | Instance storage, backup/restore, remote backup targets |
 | [InterLink](InterLink) | Link multiple ZNAS servers — remote view, push replication, remote backups |
 
+### Networking
+
+| Page | Description |
+|---|---|
+| [Firewall & Router](Firewall) | Optional router mode: Local Topo map, interfaces and VLANs, rules by country, NAT, routing with gateway failover and PPPoE, DHCP/DNS with blocklists and Pi-hole-style reports, WireGuard, Dynamic DNS, intrusion detection, and the Traffic & GeoMap |
+
 ### Administration
 
 | Page | Description |
 |---|---|
 | [User Management](User-Management) | Roles, granular permissions, sessions, API keys |
 | [Settings & Alerts](Settings-and-Alerts) | Portal settings, notification targets, certificates |
+| [Backup & Migration](Backup-and-Migration) | Encrypted configuration export / import, moving to new hardware or the USB appliance |
 | [Security](Security) | Sudo hardening, TLS, authentication model, 2FA |
 | [Platform & Updates](Platform-and-Updates) | Portal self-update, OS updates, appliance upgrades, web terminal, Requisites |
 | [Troubleshooting](Troubleshooting) | Common issues and their solutions |

@@ -1,114 +1,102 @@
-> **We are evaluating alternatives to MinIO.** MinIO has been steadily less cooperative with the open-source community: its open-source server and client are now archived and their binaries are no longer published. Existing S3 installations keep working as described on this page, but **the S3 server can no longer be installed on a new system**, so its row in **Requisites → Optional Features** only appears where MinIO is already installed. We are assessing S3-compatible replacements and will document the chosen one here.
-
 ## Overview
 
-ZNAS includes an optional S3-compatible object server backed by **MinIO**. When enabled, the portal manages the MinIO installation, configuration, IAM users, and buckets entirely from the web UI.
+ZNAS includes an optional S3-compatible object server: **[RustFS](https://github.com/rustfs/rustfs)** (open source, Apache-2.0). When it is installed, the portal manages the server, its configuration, S3 users and buckets entirely from the web UI.
 
-The **S3 Buckets** nav item appears once MinIO is installed. The nav dot turns:
+> **MinIO was replaced by RustFS in ZNAS 6.10.17.** MinIO's open-source edition is end of life: its server and client repositories are archived and no binaries are published any more. See [Moving from MinIO](#moving-from-minio) below if your server ran MinIO.
+
+The **S3 Buckets** nav item appears once RustFS is installed. The nav dot turns:
 - **Green** — service is active and buckets exist
 - **Red** — service is down but buckets exist
 
 ---
 
-## Prerequisites
+## Install
 
-MinIO must already be installed (see the note above). On such a system the feature shows as installed in **Requisites → Optional Features**, and the **S3 Buckets** page is available. The [USB Appliance](USB-Appliance) image ships with MinIO included.
+Go to **Requisites → Optional Features** and click **Enable S3 Object Server** on the *S3-compatible object storage server* row (Debian and Ubuntu).
+
+ZNAS downloads the pinned RustFS release from GitHub, **checks it against a SHA-256 checksum built into ZNAS** (a download that does not match is refused), installs `/usr/local/bin/rustfs`, and creates the `rustfs` system account and service. Nothing else is installed: users, buckets and permissions are managed by ZNAS directly through the S3 and admin APIs.
+
+On hardened servers, re-apply the sudoers template once (**Requisites → Hardening**): the S3 rules are in the `ZFSNAS_S3` group.
 
 ---
 
 ## Setup
 
-### Step 1 — Open the S3 Buckets page
-
-Go to **Sharing → S3 Buckets** and click **Configure**.
-
-### Step 2 — Configure
-
-In the Configure popup:
+Go to **Sharing → S3 Buckets** and click **Configure**:
 
 | Field | Description |
 |---|---|
-| **Dataset** | ZFS dataset used as the MinIO data directory |
-| **API port** | Port for S3 API access (default: 9000) |
-| **Console port** | Port for MinIO web console (default: 9001) |
-| **Root user** | Administrator username |
-| **Root password** | Administrator password |
-| **Region** | AWS-compatible region name (e.g. `us-east-1`) |
-| **Site name** | Human-readable site name |
-| **Server URL** | External URL for MinIO (used in client configurations) |
-| **TLS** | Enable/disable TLS for MinIO |
+| **Backend dataset** | ZFS dataset that stores the objects. RustFS keeps them in a `rustfs-data` folder inside it, owned by the `rustfs` account |
+| **API port** | S3 API port (default 9000) |
+| **Console port** | RustFS web console port (default 9001) |
+| **Admin user / password** | The S3 server's administrator (`RUSTFS_ACCESS_KEY` / `RUSTFS_SECRET_KEY`), separate from portal accounts. Leave the password blank to keep the current one |
+| **Region** | AWS-style region name (default `us-east-1`) |
+| **Site name** | Optional label shown in ZNAS |
+| **Server URL** | Optional public URL (e.g. `https://s3.example.com`). Its host name enables virtual-hosted-style requests (`bucket.s3.example.com`) |
+| **TLS** | HTTPS on both ports, with a generated self-signed certificate (valid for the host name and every local IP) or one of the portal's certificates |
 
-Click **Apply** to write the configuration and start the service.
-
-### Step 3 — Create S3 users and buckets
-
-After the service starts, use the **S3 Users** and **S3 Buckets** buttons to manage access.
+**Save & Apply** writes the configuration and (re)starts the service. **RustFS Console** opens the server's own web console (`http(s)://<server>:9001/rustfs/console/`), where you sign in with the admin user.
 
 ---
 
-## S3 Users
+## S3 users
 
-S3 users are MinIO IAM users, separate from portal users.
+S3 users are the server's own accounts, separate from portal users.
 
 | Operation | Description |
 |---|---|
-| **Create** | Create a new MinIO IAM user with an access key and secret |
-| **Delete** | Remove a user and all their access keys |
-| **Enable / Disable** | Toggle a user's access without deleting them |
-| **Change password** | Update the user's secret key |
+| **Add** | Create a user with an access key and a secret key (8+ characters) |
+| **Enable / Disable** | Turn a user's access off without deleting it |
+| **Change password** | Set a new secret key; the user's bucket access is kept |
+| **Delete** | Remove the user (and it from every bucket's user list) |
 
 ---
 
-## S3 Buckets
-
-When creating a bucket, you can configure:
+## S3 buckets
 
 | Field | Description |
 |---|---|
-| **Name** | Bucket name (must be a valid DNS label) |
+| **Name** | 3–63 characters: lowercase letters, digits, hyphens |
 | **Comment** | Optional description |
-| **Versioning** | Keep previous versions of objects |
-| **Object lock** | Prevent deletion or modification (WORM) |
-| **Quota** | Maximum bucket size |
-| **Anonymous access** | Allow public unauthenticated read/list |
-| **Per-user access** | Grant specific IAM users read or read+write access |
+| **Versioning** | Off, Enabled (keep every version) or Suspended |
+| **Object lock** | Write-once (WORM) bucket; requires versioning. Set at creation only |
+| **Quota** | Hard size limit, e.g. `500G` or `2T` (empty = none) |
+| **Anonymous access** | Private, Public Read (anyone can download) or Public (anyone can also upload and delete) |
+| **Users** | S3 users who get read/write access to this bucket (through a `zfsnas-<bucket>` policy) |
+
+Deleting a bucket deletes everything in it, every object version included.
 
 ---
 
 ## Service management
 
-Use the **Start**, **Stop**, and **Restart** buttons in the S3 Buckets tab to control the MinIO service.
+Click the status badge next to **S3 Buckets** to **Start**, **Stop** or **Restart** RustFS.
 
-To remove MinIO entirely, click **Uninstall** in the Configure popup. This stops the service and removes the binaries and configuration. **This cannot be undone:** since MinIO no longer publishes its binaries, the S3 server cannot be installed again afterwards.
+To remove the server, use the ⋮ menu of its row in **Requisites → Optional Features → Uninstall**. The binary, service and settings file are removed; **the data stays on the dataset**, and installing RustFS again (same dataset, same admin user) brings the buckets, objects and users back.
 
-If you want to hide the S3 nav item without uninstalling, use the **Hide nav item** toggle in the Configure popup.
+---
+
+## Moving from MinIO
+
+RustFS cannot read MinIO's storage format, so a server that ran MinIO starts RustFS with **no buckets**:
+
+- the first **Save & Apply** on RustFS switches the MinIO service off for good and starts RustFS in a new `rustfs-data` folder;
+- the old buckets are listed in a notice on the S3 page; **their data is untouched** in the `minio-data` folder of the dataset;
+- to bring the data over, start the old MinIO once more on another port and copy each bucket with an S3 tool, e.g. `rclone sync oldminio:bucket znas:bucket` (rclone provider `Other` for RustFS).
 
 ---
 
 ## Connecting clients
+
+RustFS speaks the standard S3 API. Use **path-style** addressing (`http://<server>:9000/<bucket>`) unless a Server URL with a host name is configured.
 
 ### AWS CLI
 
 ```bash
 aws configure set aws_access_key_id <access-key>
 aws configure set aws_secret_access_key <secret-key>
-
-# List buckets
 aws s3 ls --endpoint-url http://<server-ip>:9000
-
-# Upload a file
 aws s3 cp myfile.txt s3://my-bucket/ --endpoint-url http://<server-ip>:9000
-```
-
-### s3cmd
-
-```ini
-# ~/.s3cfg
-host_base = <server-ip>:9000
-host_bucket = <server-ip>:9000/%(bucket)s
-access_key = <access-key>
-secret_key = <secret-key>
-use_https = False
 ```
 
 ### rclone
@@ -116,18 +104,18 @@ use_https = False
 ```ini
 [myznas]
 type = s3
-provider = Minio
+provider = Other
 access_key_id = <access-key>
 secret_access_key = <secret-key>
 endpoint = http://<server-ip>:9000
+force_path_style = true
 ```
 
-### MinIO Client (mc)
+### curl (no extra tools)
 
 ```bash
-mc alias set myznas http://<server-ip>:9000 <access-key> <secret-key>
-mc ls myznas
-mc cp myfile.txt myznas/my-bucket/
+curl --aws-sigv4 "aws:amz:us-east-1:s3" --user <access-key>:<secret-key> \
+     -T myfile.txt http://<server-ip>:9000/my-bucket/myfile.txt
 ```
 
 ---
@@ -136,7 +124,8 @@ mc cp myfile.txt myznas/my-bucket/
 
 | Problem | Solution |
 |---|---|
-| Service fails to start | Check system logs (`sudo journalctl -u minio`); verify the dataset is mounted and has enough free space |
-| Bucket access denied | Verify the IAM user is enabled and the correct policy is attached |
-| TLS certificate errors | If TLS is enabled, use `https://` in client URLs and accept/trust the self-signed cert |
-| Data directory permission errors | `sudo chown -R minio-user:minio-user <data-dir>` |
+| Service does not start | `sudo journalctl -u rustfs`; check the dataset is mounted and has free space |
+| "configure the S3 server first" | Open **Configure** and click **Save & Apply** once (also needed after moving from MinIO) |
+| Access denied for a user | Check the user is enabled and listed in the bucket's **Users** |
+| TLS certificate errors | Use `https://` and trust (or skip verification of) the self-signed certificate |
+| Install refused: checksum mismatch | The download was altered or incomplete; try again. ZNAS never installs a file that does not match its pinned checksum |

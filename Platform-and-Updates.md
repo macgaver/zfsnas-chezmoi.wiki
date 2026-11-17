@@ -33,6 +33,8 @@ On the [USB Appliance](USB-Appliance) the OS is a read-only image, so the OS Pac
 
 Details, requirements and alternatives: [USB Appliance → Upgrading](USB-Appliance#upgrading).
 
+Below it, **Where ZNAS runs** shows whether the appliance started from its USB stick or an internal disk, and offers **Move to an internal disk…** ([USB Appliance → Moving to an internal disk](USB-Appliance#moving-to-an-internal-disk)).
+
 ## Web terminal
 
 ![Web terminal](images/terminal.png)
@@ -74,3 +76,5 @@ ZNAS implements the TrueNAS widget API from [homepage.dev](https://gethomepage.d
 ```
 
 > `version: 1` is required. Create the API key in **Settings → API Keys**.
+
+With the [Firewall](Firewall) on, the same key also feeds homepage's **Pi-hole** and **OPNsense** widgets: see [Firewall → Dashboards](Firewall#dashboards-pi-hole-and-opnsense-compatible-api).

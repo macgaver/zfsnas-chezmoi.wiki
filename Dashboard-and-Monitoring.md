@@ -24,6 +24,31 @@ The top bar is visible on every page:
 - **Health badge** — ONLINE / DEGRADED / … for the selected pool
 - **Theme picker, notifications, user menu** on the right
 
+### Choosing the top header
+
+The user menu (top right) → **Top header** offers four layouts, remembered per browser:
+
+| Layout | What it shows |
+|---|---|
+| **Storage focus, full** | The pool capacity strip and the Read / Write / Busy disk I/O charts (the layout above) |
+| **Storage focus, compact** | One row: the pool summary and the CPU / MEM percentages |
+| **Network focus, full** | The **gateway** (the interface of the default route — the Internet link, a PPPoE link on a Firewall router): its traffic over the last 15 minutes, and two dials, Download and Upload, with the live rate. The dials use an uneven scale (0, 5, 10, 50, 100, 250, 500, 750, 1000 Mbit/s for a 1 Gbit/s link; 1 Gbit/s when the link speed is not reported) and a **red mark** at the highest rate since you logged in |
+| **Network focus, compact** | One row: two lines of green, yellow and red squares for download and upload, using all the width left in the header, with the rate and its highest value since you logged in next to each; the bright square marks the highest rate since you logged in |
+
+![Network focus header](images/header-network-focus.png)
+
+In the full network layout the traffic is drawn as **stacked blocks, one colour per talker**: with the [Firewall](Firewall) on, the 10 inside devices using the Internet most (by name, else address); otherwise the 10 busiest VMs and containers. The newest blocks cover 2 seconds, then 5 seconds, back to 15 minutes. **Other** is the rest of the gateway's traffic, so the stack always adds up to the link's total. The legend gives each talker's average and peak upload and download; hover the chart for the details. Without instances or a Firewall, a plain line chart of the gateway is shown instead.
+
+On a Firewall router, the header also shows the **latency** of the active Internet link: the latest value and the average since the page was opened, taken from the gateway monitor's own checks (see [Firewall → Routing](Firewall#routing)).
+
+The title line gives the link speed; when the interface reports none (PPPoE, tunnels), it gives the highest download and upload rates seen on it instead, from the performance history and the live readings.
+
+The network layouts show the live traffic of the interface, refreshed every 3 seconds like the disk I/O. Nothing is sent to measure it.
+
+Hover a dial or an equalizer line (or tap it on a tablet) to see the **top downloaders and uploaders**: the inside devices using the Internet right now, with their internal address, name and FQDN, their download and upload rates, peak, share of the total, open connections and a live graph. A tap keeps it open; tap elsewhere or press Esc to close. The list needs the Firewall (it comes from the connections this server routes) and covers every Internet link, whereas the dials follow the default route.
+
+**User Settings → Default Landing Page** chooses the page shown after login. The pages are grouped by sidebar tab — Storage, Compute, Infrastructure, Firewall — and a tab's pages are offered only when that tab is there for you.
+
 ## Activity & Events
 
 ![Activity & Events](images/activity.png)

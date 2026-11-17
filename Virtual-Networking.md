@@ -2,7 +2,7 @@ The **Networking** area manages the bridges your instances attach to, plus physi
 
 ![Network Bridges](images/virt-networks.png)
 
-The page lists **bridges** and, below, the other networks and the host's **physical interfaces**. The **Physical NIC** column shows which port each bridge or NAT network uses, next to its negotiated **link speed**. In the **Networking** sidebar mode, every bridge gets its own detail page with tabs for settings, attached instances, VLANs, and a per-bridge topology view.
+The page lists **bridges** and, below them, **Network Interfaces**: the host's physical ports and the VLANs and bonds built on them. In the bridges table, the **Physical NIC** column shows which port each bridge or NAT network uses, next to its negotiated **link speed**. In the Network Interfaces table, **Physical NIC** shows the real port a VLAN or bond runs on (followed down through any bridge, e.g. `enp5s0 via vmbr0`), and **Model** names the hardware (for example *Intel Ethernet Controller X550*), with the VLAN tag for VLAN rows. In the **Networking** sidebar mode, every bridge gets its own detail page with tabs for settings, attached instances, VLANs, and a per-bridge topology view.
 
 ## Creating a bridge
 

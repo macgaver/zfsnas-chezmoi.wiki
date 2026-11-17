@@ -39,14 +39,14 @@ sudo zfs allow zfsrepl receive,create,mount tank/backup
 
 Then fill host, port, user, SSH key, and destination dataset in the policy. For ZNAS-to-ZNAS replication, prefer [InterLink](InterLink) — it handles credentials automatically over HTTPS.
 
-## Filesystem rsync (external storage)
+## Filesystem rsync (remote storage)
 
 ![Filesystem rsync tab](images/protect-rsync.png)
 
 The **Filesystem rsync** tab copies *files* (rather than ZFS streams) — useful for non-ZFS destinations:
 
-- **External storage** — attach USB/eSATA disks or network mounts; they are mounted under `/mnt/zfsnas-ext`
-- **Rsync jobs** — one-shot or scheduled file sync from any dataset/folder to external storage (or between local paths), with include/exclude patterns and live progress
+- **Remote storage** — connect an SMB, NFS, FTP or SSH (SFTP) location; it is mounted on demand under `/mnt/zfsnas-ext` and can be browsed like a local folder
+- **Rsync jobs** — one-shot or scheduled file sync between a dataset/folder and a remote storage, in either direction, with include/exclude patterns and live progress
 - Works with any filesystem on the destination (ext4, exFAT, NTFS, a NAS mount, …)
 
 Use ZFS replication when the destination is ZFS (faster, keeps snapshots and properties); use rsync when it isn't.

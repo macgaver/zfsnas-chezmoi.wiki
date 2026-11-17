@@ -49,6 +49,7 @@ The whitelist is divided into named aliases. Aliases for optional features are o
 | `ZFSNAS_SYNCOID` | `syncoid` — remote VM/LXC backups (optional feature) |
 | `ZFSNAS_RSYNC` | `rsync`, external storage mount/unmount under `/mnt/zfsnas-ext` (optional feature) |
 | `ZFSNAS_MERGERFS` | mergerfs mount/unmount, control-file tuning (optional feature) |
+| `ZFSNAS_SDN` | `nft`, `ifup`/`ifdown`, `ip`, `sysctl`, `conntrack`, `wg`, `suricata-update`, the Firewall's own units and auto-revert — present only while the [Firewall](Firewall) is enabled (enabling it needs full sudo) |
 | Virtualization aliases | Incus daemon and instance management (present only when virtualization is enabled) |
 
 ### Step 3 — Update the systemd service

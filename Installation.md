@@ -1,3 +1,10 @@
+There are two ways to install ZNAS:
+
+| Method | Best for |
+|---|---|
+| **[ZNAS Appliance](USB-Appliance)** (recommended for a dedicated NAS or router) | A machine given over to ZNAS. Flash the image to a USB stick and boot it: no OS to install. Run it from the stick, or **move it to an internal SSD or NVMe disk from the web interface** in a few clicks ([how](USB-Appliance#moving-to-an-internal-disk)). Every feature is included and upgrades are signed images, one click in the portal. |
+| **One-line installer** (below) | An existing Debian 13+ or Ubuntu 26.04+ server, or a VM. Adds ZNAS to the system you already run. |
+
 ## The one-line installer (recommended)
 
 The fastest and best way to install ZNAS. One command installs ZFS (if needed), creates a dedicated `zfsnas` service account, downloads the latest binary, and registers a systemd service:
@@ -25,7 +32,7 @@ https://<your-server-ip>:8443/setup
 
 Installing into a **Proxmox VM** with disk passthrough? See [Installation — Proxmox VM](Installation-Proxmox-VM) first, then come back to the setup steps below.
 
-Want a dedicated NAS without installing an OS at all? The [USB Appliance](USB-Appliance) boots a ready-made, immutable ZNAS from a USB stick.
+Want a dedicated NAS without installing an OS at all? The [USB Appliance](USB-Appliance) boots a ready-made, immutable ZNAS from a USB stick, and can then move itself to an internal disk from the portal.
 
 ---
 
@@ -62,6 +69,8 @@ When no admin account exists, the portal sends every visitor to `/setup` (`/setu
 1. **Create the admin account**: username, email and a strong password.
 2. **Allow this account to log in over SSH** (optional; pre-ticked only on the [USB Appliance](USB-Appliance)): creates a matching Linux account with the same password and `sudo` rights (it asks for that password). If a Linux account with that name already exists and ZNAS did not create it, ZNAS leaves it untouched.
 3. **Sign in.** The **Requisites** page lists any missing system package and offers to register the `zfsnas` systemd service if the installer didn't. **ZFS Pools** lets you import existing pools with one click or create new ones (VDEV type, disks, compression, ashift).
+
+Coming from another ZNAS server (installed or [USB Appliance](USB-Appliance))? Click **Restore from a ZNAS backup** on the setup page instead of creating an account. See [Backup & Migration](Backup-and-Migration).
 
 The login screen:
 
